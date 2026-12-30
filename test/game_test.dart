@@ -5,17 +5,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main(){
   TestWidgetsFlutterBinding.ensureInitialized();
-  test('bank has 600 questions and unique rounds at each level',() async{
+  test('bank has 2000 questions and unique rounds at each level',() async{
     final bank=await QuestionBank.load();
-    expect(bank.questions.length,600);
-    expect(bank.questions.map((q)=>q.id).toSet().length,600);
+    expect(bank.questions.length,2000);
+    expect(bank.questions.map((q)=>q.id).toSet().length,2000);
     for(final category in bank.questions.map((q)=>q.category).toSet()){
-      expect(bank.questions.where((q)=>q.category==category).length,50);
+      expect(bank.countFor(category),greaterThanOrEqualTo(150));
       for(final d in Difficulty.values){
         final round=bank.round(category,d,random:Random(12));
         expect(round.length,10);
         expect(round.map((q)=>q.factId).toSet().length,10);
-        expect(round.every((q)=>q.category==category),true);
+        expect(round.every((q)=>q.category==category&&!q.isVisual),true);
         if(d!=Difficulty.mixed)expect(round.every((q)=>q.difficulty==d),true);
         for(final q in round){
           final original=bank.questions.singleWhere((o)=>o.id==q.id);

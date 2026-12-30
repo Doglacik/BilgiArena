@@ -1,0 +1,642 @@
+[
+  {
+    "id": "visual_france",
+    "factId": "visual_france",
+    "category": "cografya",
+    "difficulty": "easy",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Şili",
+      "Fransa",
+      "Nijerya",
+      "Norveç"
+    ],
+    "answer": 1,
+    "explanation": "Fransa bayrağı. Dikey mavi, beyaz ve kırmızı şeritler.",
+    "image": "assets/visual/france.png"
+  },
+  {
+    "id": "visual_italy",
+    "factId": "visual_italy",
+    "category": "cografya",
+    "difficulty": "medium",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "İzlanda",
+      "Şili",
+      "Danimarka",
+      "İtalya"
+    ],
+    "answer": 3,
+    "explanation": "İtalya bayrağı. Dikey yeşil, beyaz ve kırmızı şeritler.",
+    "image": "assets/visual/italy.png"
+  },
+  {
+    "id": "visual_ireland",
+    "factId": "visual_ireland",
+    "category": "cografya",
+    "difficulty": "hard",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Çekya",
+      "Macaristan",
+      "Nijerya",
+      "İrlanda"
+    ],
+    "answer": 3,
+    "explanation": "İrlanda bayrağı. Dikey yeşil, beyaz ve turuncu şeritler.",
+    "image": "assets/visual/ireland.png"
+  },
+  {
+    "id": "visual_belgium",
+    "factId": "visual_belgium",
+    "category": "cografya",
+    "difficulty": "easy",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Almanya",
+      "Rusya",
+      "Mali",
+      "Belçika"
+    ],
+    "answer": 3,
+    "explanation": "Belçika bayrağı. Dikey siyah, sarı ve kırmızı şeritler.",
+    "image": "assets/visual/belgium.png"
+  },
+  {
+    "id": "visual_romania",
+    "factId": "visual_romania",
+    "category": "cografya",
+    "difficulty": "medium",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Romanya",
+      "Norveç",
+      "Belçika",
+      "Botsvana"
+    ],
+    "answer": 0,
+    "explanation": "Romanya bayrağı. Dikey mavi, sarı ve kırmızı şeritler.",
+    "image": "assets/visual/romania.png"
+  },
+  {
+    "id": "visual_germany",
+    "factId": "visual_germany",
+    "category": "cografya",
+    "difficulty": "hard",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Avusturya",
+      "İzlanda",
+      "Almanya",
+      "Litvanya"
+    ],
+    "answer": 2,
+    "explanation": "Almanya bayrağı. Yatay siyah, kırmızı ve altın sarısı şeritler.",
+    "image": "assets/visual/germany.png"
+  },
+  {
+    "id": "visual_austria",
+    "factId": "visual_austria",
+    "category": "cografya",
+    "difficulty": "easy",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Avusturya",
+      "Hollanda",
+      "Bulgaristan",
+      "İrlanda"
+    ],
+    "answer": 0,
+    "explanation": "Avusturya bayrağı. Yatay kırmızı, beyaz ve kırmızı şeritler.",
+    "image": "assets/visual/austria.png"
+  },
+  {
+    "id": "visual_netherlands",
+    "factId": "visual_netherlands",
+    "category": "cografya",
+    "difficulty": "medium",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Norveç",
+      "Vietnam",
+      "Hollanda",
+      "Ukrayna"
+    ],
+    "answer": 2,
+    "explanation": "Hollanda bayrağı. Yatay kırmızı, beyaz ve mavi şeritler.",
+    "image": "assets/visual/netherlands.png"
+  },
+  {
+    "id": "visual_russia",
+    "factId": "visual_russia",
+    "category": "cografya",
+    "difficulty": "hard",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Norveç",
+      "Kolombiya",
+      "Rusya",
+      "Avusturya"
+    ],
+    "answer": 2,
+    "explanation": "Rusya bayrağı. Yatay beyaz, mavi ve kırmızı şeritler.",
+    "image": "assets/visual/russia.png"
+  },
+  {
+    "id": "visual_ukraine",
+    "factId": "visual_ukraine",
+    "category": "cografya",
+    "difficulty": "easy",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Litvanya",
+      "Vietnam",
+      "Ukrayna",
+      "Romanya"
+    ],
+    "answer": 2,
+    "explanation": "Ukrayna bayrağı. Üstte mavi, altta sarı.",
+    "image": "assets/visual/ukraine.png"
+  },
+  {
+    "id": "visual_poland",
+    "factId": "visual_poland",
+    "category": "cografya",
+    "difficulty": "medium",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Belçika",
+      "Bulgaristan",
+      "Şili",
+      "Polonya"
+    ],
+    "answer": 3,
+    "explanation": "Polonya bayrağı. Üstte beyaz, altta kırmızı.",
+    "image": "assets/visual/poland.png"
+  },
+  {
+    "id": "visual_hungary",
+    "factId": "visual_hungary",
+    "category": "cografya",
+    "difficulty": "hard",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Şili",
+      "Finlandiya",
+      "Belçika",
+      "Macaristan"
+    ],
+    "answer": 3,
+    "explanation": "Macaristan bayrağı. Yatay kırmızı, beyaz ve yeşil şeritler.",
+    "image": "assets/visual/hungary.png"
+  },
+  {
+    "id": "visual_bulgaria",
+    "factId": "visual_bulgaria",
+    "category": "cografya",
+    "difficulty": "easy",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Bulgaristan",
+      "Ukrayna",
+      "Fransa",
+      "Fildişi Sahili"
+    ],
+    "answer": 0,
+    "explanation": "Bulgaristan bayrağı. Yatay beyaz, yeşil ve kırmızı şeritler.",
+    "image": "assets/visual/bulgaria.png"
+  },
+  {
+    "id": "visual_estonia",
+    "factId": "visual_estonia",
+    "category": "cografya",
+    "difficulty": "medium",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Vietnam",
+      "Estonya",
+      "Bulgaristan",
+      "İzlanda"
+    ],
+    "answer": 1,
+    "explanation": "Estonya bayrağı. Yatay mavi, siyah ve beyaz şeritler.",
+    "image": "assets/visual/estonia.png"
+  },
+  {
+    "id": "visual_lithuania",
+    "factId": "visual_lithuania",
+    "category": "cografya",
+    "difficulty": "hard",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Japonya",
+      "Nijerya",
+      "Almanya",
+      "Litvanya"
+    ],
+    "answer": 3,
+    "explanation": "Litvanya bayrağı. Yatay sarı, yeşil ve kırmızı şeritler.",
+    "image": "assets/visual/lithuania.png"
+  },
+  {
+    "id": "visual_nigeria",
+    "factId": "visual_nigeria",
+    "category": "cografya",
+    "difficulty": "easy",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Fildişi Sahili",
+      "Nijerya",
+      "Fransa",
+      "Türkiye"
+    ],
+    "answer": 1,
+    "explanation": "Nijerya bayrağı. Dikey yeşil, beyaz ve yeşil şeritler.",
+    "image": "assets/visual/nigeria.png"
+  },
+  {
+    "id": "visual_indonesia",
+    "factId": "visual_indonesia",
+    "category": "cografya",
+    "difficulty": "medium",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Danimarka",
+      "Hollanda",
+      "Endonezya",
+      "Şili"
+    ],
+    "answer": 2,
+    "explanation": "Endonezya bayrağı. Üstte kırmızı, altta beyaz.",
+    "image": "assets/visual/indonesia.png"
+  },
+  {
+    "id": "visual_colombia",
+    "factId": "visual_colombia",
+    "category": "cografya",
+    "difficulty": "hard",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Bulgaristan",
+      "Finlandiya",
+      "İsveç",
+      "Kolombiya"
+    ],
+    "answer": 3,
+    "explanation": "Kolombiya bayrağı. Sarı, mavi ve kırmızı; sarı şerit daha geniştir.",
+    "image": "assets/visual/colombia.png"
+  },
+  {
+    "id": "visual_ivorycoast",
+    "factId": "visual_ivorycoast",
+    "category": "cografya",
+    "difficulty": "easy",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Kolombiya",
+      "Fildişi Sahili",
+      "İrlanda",
+      "Polonya"
+    ],
+    "answer": 1,
+    "explanation": "Fildişi Sahili bayrağı. Dikey turuncu, beyaz ve yeşil şeritler.",
+    "image": "assets/visual/ivorycoast.png"
+  },
+  {
+    "id": "visual_mali",
+    "factId": "visual_mali",
+    "category": "cografya",
+    "difficulty": "medium",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Finlandiya",
+      "Mali",
+      "Rusya",
+      "Polonya"
+    ],
+    "answer": 1,
+    "explanation": "Mali bayrağı. Dikey yeşil, sarı ve kırmızı şeritler.",
+    "image": "assets/visual/mali.png"
+  },
+  {
+    "id": "visual_denmark",
+    "factId": "visual_denmark",
+    "category": "cografya",
+    "difficulty": "hard",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Ukrayna",
+      "Bulgaristan",
+      "Danimarka",
+      "Litvanya"
+    ],
+    "answer": 2,
+    "explanation": "Danimarka bayrağı. Kırmızı zemin ve beyaz İskandinav haçı.",
+    "image": "assets/visual/denmark.png"
+  },
+  {
+    "id": "visual_sweden",
+    "factId": "visual_sweden",
+    "category": "cografya",
+    "difficulty": "easy",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Vietnam",
+      "Macaristan",
+      "Endonezya",
+      "İsveç"
+    ],
+    "answer": 3,
+    "explanation": "İsveç bayrağı. Mavi zemin ve sarı İskandinav haçı.",
+    "image": "assets/visual/sweden.png"
+  },
+  {
+    "id": "visual_finland",
+    "factId": "visual_finland",
+    "category": "cografya",
+    "difficulty": "medium",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Romanya",
+      "Macaristan",
+      "Polonya",
+      "Finlandiya"
+    ],
+    "answer": 3,
+    "explanation": "Finlandiya bayrağı. Beyaz zemin ve mavi İskandinav haçı.",
+    "image": "assets/visual/finland.png"
+  },
+  {
+    "id": "visual_norway",
+    "factId": "visual_norway",
+    "category": "cografya",
+    "difficulty": "hard",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Norveç",
+      "İzlanda",
+      "Danimarka",
+      "Almanya"
+    ],
+    "answer": 0,
+    "explanation": "Norveç bayrağı. Kırmızı zeminde beyaz çerçeveli mavi haç.",
+    "image": "assets/visual/norway.png"
+  },
+  {
+    "id": "visual_iceland",
+    "factId": "visual_iceland",
+    "category": "cografya",
+    "difficulty": "easy",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "İzlanda",
+      "Japonya",
+      "Bangladeş",
+      "Türkiye"
+    ],
+    "answer": 0,
+    "explanation": "İzlanda bayrağı. Mavi zeminde beyaz çerçeveli kırmızı haç.",
+    "image": "assets/visual/iceland.png"
+  },
+  {
+    "id": "visual_japan",
+    "factId": "visual_japan",
+    "category": "cografya",
+    "difficulty": "medium",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Endonezya",
+      "Rusya",
+      "Estonya",
+      "Japonya"
+    ],
+    "answer": 3,
+    "explanation": "Japonya bayrağı. Beyaz zemin üzerinde kırmızı daire.",
+    "image": "assets/visual/japan.png"
+  },
+  {
+    "id": "visual_bangladesh",
+    "factId": "visual_bangladesh",
+    "category": "cografya",
+    "difficulty": "hard",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Japonya",
+      "Estonya",
+      "Bangladeş",
+      "Polonya"
+    ],
+    "answer": 2,
+    "explanation": "Bangladeş bayrağı. Yeşil zemin üzerinde kırmızı daire.",
+    "image": "assets/visual/bangladesh.png"
+  },
+  {
+    "id": "visual_vietnam",
+    "factId": "visual_vietnam",
+    "category": "cografya",
+    "difficulty": "easy",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Litvanya",
+      "İzlanda",
+      "Çekya",
+      "Vietnam"
+    ],
+    "answer": 3,
+    "explanation": "Vietnam bayrağı. Kırmızı zeminde tek büyük sarı yıldız.",
+    "image": "assets/visual/vietnam.png"
+  },
+  {
+    "id": "visual_turkey",
+    "factId": "visual_turkey",
+    "category": "cografya",
+    "difficulty": "medium",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Şili",
+      "Bangladeş",
+      "Türkiye",
+      "Fransa"
+    ],
+    "answer": 2,
+    "explanation": "Türkiye bayrağı. Kırmızı zeminde beyaz hilal ve yıldız.",
+    "image": "assets/visual/turkey.png"
+  },
+  {
+    "id": "visual_czech",
+    "factId": "visual_czech",
+    "category": "cografya",
+    "difficulty": "hard",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Litvanya",
+      "Mali",
+      "Çekya",
+      "Finlandiya"
+    ],
+    "answer": 2,
+    "explanation": "Çekya bayrağı. Beyaz ve kırmızı şeritler, gönder tarafında mavi üçgen.",
+    "image": "assets/visual/czech.png"
+  },
+  {
+    "id": "visual_chile",
+    "factId": "visual_chile",
+    "category": "cografya",
+    "difficulty": "easy",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "İsveç",
+      "Danimarka",
+      "Fransa",
+      "Şili"
+    ],
+    "answer": 3,
+    "explanation": "Şili bayrağı. Beyaz ve kırmızı şerit, mavi karede beyaz yıldız.",
+    "image": "assets/visual/chile.png"
+  },
+  {
+    "id": "visual_botswana",
+    "factId": "visual_botswana",
+    "category": "cografya",
+    "difficulty": "medium",
+    "prompt": "Görseldeki bayrak hangi ülkeye aittir?",
+    "choices": [
+      "Endonezya",
+      "Romanya",
+      "Botsvana",
+      "Çekya"
+    ],
+    "answer": 2,
+    "explanation": "Botsvana bayrağı. Açık mavi zeminde beyaz kenarlı yatay siyah şerit.",
+    "image": "assets/visual/botswana.png"
+  },
+  {
+    "id": "visual_triangle",
+    "factId": "visual_triangle",
+    "category": "bilim",
+    "difficulty": "easy",
+    "prompt": "Bu geometrik şeklin adı nedir?",
+    "choices": [
+      "Beşgen",
+      "Dokuzgen",
+      "Üçgen",
+      "Altıgen"
+    ],
+    "answer": 2,
+    "explanation": "Üçgen: 3 kenarı ve 3 köşesi vardır.",
+    "image": "assets/visual/triangle.png"
+  },
+  {
+    "id": "visual_square",
+    "factId": "visual_square",
+    "category": "bilim",
+    "difficulty": "medium",
+    "prompt": "Bu geometrik şeklin adı nedir?",
+    "choices": [
+      "Yedigen",
+      "Kare",
+      "Ongen",
+      "Sekizgen"
+    ],
+    "answer": 1,
+    "explanation": "Kare: 4 kenarı ve 4 köşesi vardır.",
+    "image": "assets/visual/square.png"
+  },
+  {
+    "id": "visual_pentagon",
+    "factId": "visual_pentagon",
+    "category": "bilim",
+    "difficulty": "hard",
+    "prompt": "Bu geometrik şeklin adı nedir?",
+    "choices": [
+      "Yedigen",
+      "Beşgen",
+      "Dokuzgen",
+      "Sekizgen"
+    ],
+    "answer": 1,
+    "explanation": "Beşgen: 5 kenarı ve 5 köşesi vardır.",
+    "image": "assets/visual/pentagon.png"
+  },
+  {
+    "id": "visual_hexagon",
+    "factId": "visual_hexagon",
+    "category": "bilim",
+    "difficulty": "easy",
+    "prompt": "Bu geometrik şeklin adı nedir?",
+    "choices": [
+      "Altıgen",
+      "Beşgen",
+      "Ongen",
+      "Üçgen"
+    ],
+    "answer": 0,
+    "explanation": "Altıgen: 6 kenarı ve 6 köşesi vardır.",
+    "image": "assets/visual/hexagon.png"
+  },
+  {
+    "id": "visual_heptagon",
+    "factId": "visual_heptagon",
+    "category": "bilim",
+    "difficulty": "medium",
+    "prompt": "Bu geometrik şeklin adı nedir?",
+    "choices": [
+      "Üçgen",
+      "Yedigen",
+      "Altıgen",
+      "Dokuzgen"
+    ],
+    "answer": 1,
+    "explanation": "Yedigen: 7 kenarı ve 7 köşesi vardır.",
+    "image": "assets/visual/heptagon.png"
+  },
+  {
+    "id": "visual_octagon",
+    "factId": "visual_octagon",
+    "category": "bilim",
+    "difficulty": "hard",
+    "prompt": "Bu geometrik şeklin adı nedir?",
+    "choices": [
+      "Dokuzgen",
+      "Beşgen",
+      "Altıgen",
+      "Sekizgen"
+    ],
+    "answer": 3,
+    "explanation": "Sekizgen: 8 kenarı ve 8 köşesi vardır.",
+    "image": "assets/visual/octagon.png"
+  },
+  {
+    "id": "visual_nonagon",
+    "factId": "visual_nonagon",
+    "category": "bilim",
+    "difficulty": "easy",
+    "prompt": "Bu geometrik şeklin adı nedir?",
+    "choices": [
+      "Dokuzgen",
+      "Üçgen",
+      "Ongen",
+      "Yedigen"
+    ],
+    "answer": 0,
+    "explanation": "Dokuzgen: 9 kenarı ve 9 köşesi vardır.",
+    "image": "assets/visual/nonagon.png"
+  },
+  {
+    "id": "visual_decagon",
+    "factId": "visual_decagon",
+    "category": "bilim",
+    "difficulty": "medium",
+    "prompt": "Bu geometrik şeklin adı nedir?",
+    "choices": [
+      "Beşgen",
+      "Altıgen",
+      "Ongen",
+      "Sekizgen"
+    ],
+    "answer": 2,
+    "explanation": "Ongen: 10 kenarı ve 10 köşesi vardır.",
+    "image": "assets/visual/decagon.png"
+  }
+]

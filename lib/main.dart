@@ -147,6 +147,9 @@ class _ArenaHomeState extends State<ArenaHome> with WidgetsBindingObserver {
     if(busy||settingsBusy) return;
     setState(()=>busy=true);
     try {
+      if(mode==GameMode.review&&widget.bank.reviewCount(player.missedIds)==0){
+        message('Tekrar çözülecek yanlış soru bulunmuyor.');return;
+      }
       if(mode==GameMode.daily&&!player.progress.canArena(DateTime.now())){
         message('Bugünkü Arena tamamlandı. Yarın tekrar gel!');return;
       }
@@ -163,7 +166,8 @@ class _ArenaHomeState extends State<ArenaHome> with WidgetsBindingObserver {
       final difficulty=chosen;
       final startedAt=DateTime.now();
       if(mode==GameMode.daily&&!player.progress.canArena(startedAt)){message('Bugünkü Arena tamamlandı.');return;}
-      final questions=widget.bank.modeRound(mode,category.id,difficulty,date:startedAt);
+      final questions=widget.bank.modeRound(mode,category.id,difficulty,date:startedAt,missedIds:player.missedIds);
+      if(questions.isEmpty){message('Bu mod için soru bulunamadı.');return;}
       widget.ads.loadRewarded();
       final result=await Navigator.of(context).push<RoundResult>(MaterialPageRoute(
         builder:(_)=>QuizPage(category:category,difficulty:difficulty,questions:questions,
@@ -256,8 +260,8 @@ class _ArenaHomeState extends State<ArenaHome> with WidgetsBindingObserver {
   @override Widget build(BuildContext context){
     final enabled=!settingsBusy&&!busy;
     final screens=<Widget>[
-      HomeContent(player:player,onStart:startRound,onMode:startMode,onAll:()=>setState(()=>tab=1),onRewards:()=>setState(()=>tab=2)),
-      CategoriesContent(onStart:startRound,onMode:startMode),
+      HomeContent(player:player,bank:widget.bank,onStart:startRound,onMode:startMode,onAll:()=>setState(()=>tab=1),onRewards:()=>setState(()=>tab=2)),
+      CategoriesContent(bank:widget.bank,onStart:startRound,onMode:startMode),
       RewardsContent(player:player,enabled:enabled,adsActive:widget.ads.active,
         onDaily:()=>startMode(GameMode.daily),
         onGift:()=>rewardAction((p,t)=>p.claimGift(t),'Günlük hediye alındı.'),
@@ -265,7 +269,7 @@ class _ArenaHomeState extends State<ArenaHome> with WidgetsBindingObserver {
         onTask:(task)=>rewardAction((p,t)=>p.claimTask(task,t),'Görev ödülü alındı.'),
         onShield:()=>rewardAction((p,t)=>p.buyShield(t),'Seri koruma etkinleştirildi.'),
         onSpin:spinWheel),
-      StatsContent(player:player),
+      StatsContent(player:player,bank:widget.bank,onReview:()=>startMode(GameMode.review)),
       ProfileContent(player:player,onTheme:changeTheme,enabled:enabled,onExport:exportBackup,onImport:importBackup),
     ];
     return Scaffold(
@@ -343,11 +347,12 @@ class LevelTile extends StatelessWidget {
 }
 class HomeContent extends StatelessWidget {
   final PlayerData player;
+  final QuestionBank bank;
   final ValueChanged<Category> onStart;
   final VoidCallback onAll;
   final ValueChanged<GameMode> onMode;
   final VoidCallback onRewards;
-  const HomeContent({super.key,required this.player,required this.onStart,required this.onMode,required this.onAll,required this.onRewards});
+  const HomeContent({super.key,required this.player,required this.bank,required this.onStart,required this.onMode,required this.onAll,required this.onRewards});
   @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.fromLTRB(20,18,20,20),children:[
     Row(children:[
       Container(height:44,width:44,decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xffad83ff),Color(0xff5f35c6)]),
@@ -370,7 +375,7 @@ class HomeContent extends StatelessWidget {
           Container(width:74,height:74,decoration:BoxDecoration(color:Colors.white.withValues(alpha:.13),borderRadius:BorderRadius.circular(24)),
             child:const Icon(Icons.emoji_events_rounded,size:47,color:gold)),
         ]),
-        const SizedBox(height:10),const Text('10 soru • 12 kategori • XP ve jeton',style:TextStyle(color:Color(0xffeee7ff),fontSize:13)),
+        const SizedBox(height:10),Text('10 soru • 12 kategori • XP ve jeton',style:TextStyle(color:Color(0xffeee7ff),fontSize:13)),
         const SizedBox(height:18),
         SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:()=>onStart(allCategory),
           style:FilledButton.styleFrom(backgroundColor:gold,foregroundColor:ink),
@@ -388,7 +393,7 @@ class HomeContent extends StatelessWidget {
     const SizedBox(height:19),const SectionTitle('Oyun modları'),const SizedBox(height:10),ModeGrid(onMode:onMode),
     const SizedBox(height:19),SectionTitle('Kategoriler',action:'Tümü',onTap:onAll),
     const SizedBox(height:7),
-    CategoryGrid(items:categories.take(6).toList(),onStart:onStart),
+    CategoryGrid(bank:bank,items:categories.take(6).toList(),onStart:onStart),
     const SizedBox(height:20),const SectionTitle('Performansın'),const SizedBox(height:10),
     Row(children:[
       Expanded(child:MetricTile(icon:Icons.check_circle_outline_rounded,color:mint,value:'%${player.accuracy}',label:'Doğruluk')),
@@ -397,9 +402,10 @@ class HomeContent extends StatelessWidget {
   ]);
 }
 class CategoryGrid extends StatelessWidget {
+  final QuestionBank bank;
   final List<Category> items;
   final ValueChanged<Category> onStart;
-  const CategoryGrid({super.key,required this.items,required this.onStart});
+  const CategoryGrid({super.key,required this.bank,required this.items,required this.onStart});
   @override Widget build(BuildContext context)=>LayoutBuilder(builder:(context,constraints){
     final count=constraints.maxWidth>=650?3:2;
     final tileWidth=(constraints.maxWidth-(count-1)*11)/count;
@@ -409,15 +415,16 @@ class CategoryGrid extends StatelessWidget {
           Container(width:39,height:39,decoration:BoxDecoration(color:c.color.withValues(alpha:.15),borderRadius:BorderRadius.circular(12)),
             child:Icon(c.icon,color:c.color,size:23)),
           const SizedBox(height:9),Text(c.name,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:14),maxLines:2),
-          const SizedBox(height:3),Text('50 soru',style:TextStyle(color:Theme.of(context).colorScheme.onSurfaceVariant,fontSize:11)),
+          const SizedBox(height:3),Text('${bank.countFor(c.id)} soru',style:TextStyle(color:Theme.of(context).colorScheme.onSurfaceVariant,fontSize:11)),
         ]))),
     ]);
   });
 }
 class CategoriesContent extends StatelessWidget {
+  final QuestionBank bank;
   final ValueChanged<Category> onStart;
   final ValueChanged<GameMode> onMode;
-  const CategoriesContent({super.key,required this.onStart,required this.onMode});
+  const CategoriesContent({super.key,required this.bank,required this.onStart,required this.onMode});
   @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.all(20),children:[
     const PageHeading('Yarışma Arenası','İstediğin kategoriyi ve zorluk seviyeni seç.'),const SizedBox(height:20),
     Tile(onTap:()=>onStart(allCategory),child:Row(children:[
@@ -425,12 +432,13 @@ class CategoriesContent extends StatelessWidget {
         child:const Icon(Icons.shuffle_rounded,color:gold,size:28)),
       const SizedBox(width:13),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         const Text('Karışık Arena',style:TextStyle(fontWeight:FontWeight.w900,fontSize:18)),
-        Text('600 soruluk havuz',style:TextStyle(color:Theme.of(context).colorScheme.onSurfaceVariant)),
+        Text('${groupNumber(bank.textCount)} metin sorusu',style:TextStyle(color:Theme.of(context).colorScheme.onSurfaceVariant)),
       ])),const Icon(Icons.chevron_right_rounded)
     ])),
     const SizedBox(height:20),const SectionTitle('Oyun modları'),const SizedBox(height:10),ModeGrid(onMode:onMode),
+    const SizedBox(height:9),Text('${groupNumber(bank.questions.length)} toplam soru • ${bank.visualCount} görsel',style:TextStyle(color:Theme.of(context).colorScheme.onSurfaceVariant,fontSize:13)),
     const SizedBox(height:20),const SectionTitle('12 kategori'),const SizedBox(height:11),
-    CategoryGrid(items:categories,onStart:onStart),
+    CategoryGrid(bank:bank,items:categories,onStart:onStart),
   ]);
 }
 class MetricTile extends StatelessWidget {
@@ -445,7 +453,9 @@ class MetricTile extends StatelessWidget {
 }
 class StatsContent extends StatelessWidget {
   final PlayerData player;
-  const StatsContent({super.key,required this.player});
+  final QuestionBank bank;
+  final VoidCallback onReview;
+  const StatsContent({super.key,required this.player,required this.bank,required this.onReview});
   @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.all(20),children:[
     const PageHeading('İstatistikler','Her yarışmada kendi rekoruna yaklaş.'),const SizedBox(height:19),
     Row(children:[Expanded(child:MetricTile(icon:Icons.sports_esports_rounded,color:violet,value:'${player.games}',label:'Yarışma')),
@@ -453,12 +463,20 @@ class StatsContent extends StatelessWidget {
     const SizedBox(height:10),
     Row(children:[Expanded(child:MetricTile(icon:Icons.check_circle_rounded,color:mint,value:'%${player.accuracy}',label:'Doğruluk')),
       const SizedBox(width:10),Expanded(child:MetricTile(icon:Icons.emoji_events_rounded,color:gold,value:'${player.best}/10',label:'Klasik rekor'))]),
+    const SizedBox(height:16),Tile(onTap:bank.reviewCount(player.missedIds)>0?onReview:null,child:Row(children:[
+      Container(width:48,height:48,decoration:BoxDecoration(color:violet.withValues(alpha:.15),borderRadius:BorderRadius.circular(14)),child:const Icon(Icons.refresh_rounded,color:violet,size:28)),
+      const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        const Text('Yanlışlarım',style:TextStyle(fontWeight:FontWeight.w900,fontSize:16)),
+        Text(bank.reviewCount(player.missedIds)>0?'${bank.reviewCount(player.missedIds)} farklı bilgi • Tekrar çöz':'Henüz yanlış soru kaydedilmedi',
+          style:TextStyle(fontSize:12,color:Theme.of(context).colorScheme.onSurfaceVariant))
+      ])),const Icon(Icons.chevron_right_rounded),
+    ])),
     const SizedBox(height:23),const SectionTitle('Oyun modu rekorları'),const SizedBox(height:10),
     Tile(child:Column(children:[
       for(final mode in GameMode.values)Padding(padding:const EdgeInsets.symmetric(vertical:9),child:Row(children:[
         Icon(modeIcon(mode),color:modeColor(mode),size:23),const SizedBox(width:10),
         Expanded(child:Text(mode.label,style:const TextStyle(fontWeight:FontWeight.w700))),
-        Text('${player.modeBest(mode)} doğru',style:TextStyle(color:Theme.of(context).colorScheme.onSurfaceVariant,fontWeight:FontWeight.w700))
+        Text(mode==GameMode.chain?'${player.modeBest(mode)} zincir':'${player.modeBest(mode)} doğru',style:TextStyle(color:Theme.of(context).colorScheme.onSurfaceVariant,fontWeight:FontWeight.w700))
       ])),
     ])),
     const SizedBox(height:23),const SectionTitle('Kategori başarısı'),const SizedBox(height:10),
@@ -510,7 +528,7 @@ class ProfileContent extends StatelessWidget {
       ListTile(leading:const Icon(Icons.restore_rounded),title:const Text('Yedeği geri yükle'),
         subtitle:const Text('BilgiArena JSON dosyası seç'),enabled:enabled,onTap:enabled?onImport:null),
       const Divider(height:1),
-      const ListTile(leading:Icon(Icons.info_outline),title:Text('BilgiArena 1.0.2'),subtitle:Text('Test sürümü • Google AdMob test reklamları')),
+      const ListTile(leading:Icon(Icons.info_outline),title:Text('BilgiArena 1.0.3'),subtitle:Text('Test sürümü • Google AdMob test reklamları')),
     ]))
   ]);
 }
@@ -546,6 +564,9 @@ IconData modeIcon(GameMode mode)=>switch(mode){
   GameMode.millionaire=>Icons.emoji_events_rounded,
   GameMode.trueFalse=>Icons.rule_rounded,
   GameMode.daily=>Icons.calendar_today_rounded,
+  GameMode.visual=>Icons.image_rounded,
+  GameMode.chain=>Icons.link_rounded,
+  GameMode.review=>Icons.refresh_rounded,
 };
 Color modeColor(GameMode mode)=>switch(mode){
   GameMode.classic=>violet,
@@ -554,6 +575,9 @@ Color modeColor(GameMode mode)=>switch(mode){
   GameMode.millionaire=>const Color(0xffb18bff),
   GameMode.trueFalse=>mint,
   GameMode.daily=>gold,
+  GameMode.visual=>const Color(0xff5ec3e9),
+  GameMode.chain=>const Color(0xfff49f59),
+  GameMode.review=>violet,
 };
 class ModeGrid extends StatelessWidget{
   final ValueChanged<GameMode> onMode;
@@ -561,7 +585,7 @@ class ModeGrid extends StatelessWidget{
   @override Widget build(BuildContext context)=>LayoutBuilder(builder:(context,bounds){
     final width=(bounds.maxWidth-11)/2;
     return Wrap(spacing:11,runSpacing:11,children:[
-      for(final mode in GameMode.values.where((m)=>m!=GameMode.classic&&m!=GameMode.daily))
+      for(final mode in GameMode.values.where((m)=>m!=GameMode.classic&&m!=GameMode.daily&&m!=GameMode.review))
         SizedBox(width:width,child:Tile(onTap:()=>onMode(mode),padding:const EdgeInsets.all(13),
           child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Container(width:40,height:40,decoration:BoxDecoration(color:modeColor(mode).withValues(alpha:.17),borderRadius:BorderRadius.circular(12)),
@@ -571,6 +595,7 @@ class ModeGrid extends StatelessWidget{
               GameMode.quick=>'60 saniye',GameMode.survival=>'3 can',
               GameMode.millionaire=>'15 soru',GameMode.trueFalse=>'10 soru',
               GameMode.classic=>'10 soru',GameMode.daily=>'10 soru',
+              GameMode.visual=>'10 görsel',GameMode.chain=>'20 soru',GameMode.review=>'Tekrar çöz',
             },style:TextStyle(fontSize:12,color:Theme.of(context).colorScheme.onSurfaceVariant))
           ]))),
     ]);
@@ -591,8 +616,11 @@ class ModeIntro extends StatelessWidget{
         GameMode.trueFalse=>'Soruda verilen önerilen cevabın doğru mu, yanlış mı olduğuna karar ver.',
         GameMode.classic=>'10 soru çöz, XP ve jeton kazan.',
         GameMode.daily=>'Bugüne özel 10 soru. Tamamla, normal ödüle ek 50 XP ve 25 jeton kazan. Günde bir tamamlanma hakkı; joker yok.',
+        GameMode.visual=>'Bayrakları ve geometrik şekilleri görsellerinden tanı. 10 soruluk görsel yarışma.',
+        GameMode.chain=>'20 soru boyunca arka arkaya doğru cevaplar ver. Yanlışta zincir sıfırlanır, oyun devam eder. En uzun zincirin her adımı 5 ek XP kazandırır.',
+        GameMode.review=>'Daha önce yanlış cevapladığın en çok 10 soruyu tekrar çöz. Doğru cevapladıkların listeden çıkar.',
       }),
-      const SizedBox(height:10),Text(mode==GameMode.daily?'Karışık kategoriler • Her gün yenilenir.':'Karışık kategoriler • Jokerler isteğe bağlı test reklamıyla açılır.',
+      const SizedBox(height:10),Text(mode==GameMode.daily?'Karışık kategoriler • Her gün yenilenir.':mode==GameMode.review?'Gelişim için tekrar • Joker yok.':'Karışık kategoriler • Jokerler isteğe bağlı test reklamıyla açılır.',
         style:TextStyle(fontSize:12,color:Theme.of(context).colorScheme.onSurfaceVariant)),
       const SizedBox(height:19),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:()=>Navigator.pop(context,true),
         icon:const Icon(Icons.play_arrow_rounded),label:const Text('Yarışmayı başlat'))),
@@ -708,11 +736,20 @@ class _QuizPageState extends State<QuizPage> with WidgetsBindingObserver {
               Text('${session.lives}',style:const TextStyle(fontWeight:FontWeight.w800,fontSize:13)),const SizedBox(width:12)
             ],
             const Icon(Icons.check_circle_rounded,color:mint,size:18),const SizedBox(width:5),Text('${session.score} doğru',style:const TextStyle(fontWeight:FontWeight.w700,fontSize:12))]),
+          if(widget.mode==GameMode.chain)...[
+            const SizedBox(height:9),
+            Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:8),decoration:BoxDecoration(color:violet.withValues(alpha:.12),borderRadius:BorderRadius.circular(12)),
+              child:Row(children:[
+                const Icon(Icons.link_rounded,color:gold,size:20),const SizedBox(width:6),
+                Expanded(child:Text('Zincir: ${session.currentChain}',style:const TextStyle(fontWeight:FontWeight.w800,fontSize:13))),
+                Text('En uzun: ${session.bestChain}',style:const TextStyle(fontWeight:FontWeight.w700,fontSize:12))
+              ])),
+          ],
           const SizedBox(height:9),ClipRRect(borderRadius:BorderRadius.circular(8),child:LinearProgressIndicator(
             value:widget.mode==GameMode.quick?session.seconds/(session.timeUsed?75:60):questionNumber/session.questions.length,minHeight:7,color:violet,backgroundColor:violet.withValues(alpha:.2))),
         ])),
         Expanded(child:ListView(controller:scroll,padding:const EdgeInsets.fromLTRB(20,4,20,14),children:[
-          if(widget.ads.active&&widget.mode!=GameMode.daily)...[
+          if(widget.ads.active&&widget.mode!=GameMode.daily&&widget.mode!=GameMode.review)...[
             Row(children:[
               Icon(Icons.smart_display_outlined,size:17,color:scheme.onSurfaceVariant),const SizedBox(width:6),
               Expanded(child:Text(adBusy?'Reklam bekleniyor…':'Jokerler • Her biri 1 kez, ödüllü reklam ile',style:TextStyle(fontSize:11,color:scheme.onSurfaceVariant))),
@@ -733,6 +770,7 @@ class _QuizPageState extends State<QuizPage> with WidgetsBindingObserver {
             Row(children:[Icon(categoryById(q.category).icon,color:categoryById(q.category).color,size:21),
               const SizedBox(width:7),Expanded(child:Text(categoryById(q.category).name.toUpperCase(),style:TextStyle(color:scheme.onSurfaceVariant,fontSize:11,fontWeight:FontWeight.w800,letterSpacing:.7)))]),
             const SizedBox(height:15),Text(q.prompt,style:const TextStyle(fontSize:22,height:1.25,fontWeight:FontWeight.w800)),
+            if(q.image!=null)...[const SizedBox(height:14),QuestionVisual(path:q.image!)],
           ])),
           const SizedBox(height:16),
           for(var i=0;i<q.choices.length;i++)
@@ -746,7 +784,8 @@ class _QuizPageState extends State<QuizPage> with WidgetsBindingObserver {
                 const SizedBox(width:8),Expanded(child:Text(isCorrect?'Doğru cevap!':'Doğru cevap: ${q.choices[q.answer]}',style:const TextStyle(fontWeight:FontWeight.w800)))]),
               const SizedBox(height:6),Text(q.explanation,style:TextStyle(fontSize:13,color:scheme.onSurfaceVariant)),
               if(session.outOfLives)...[const SizedBox(height:6),Text(session.canLife?'Canların bitti. Ekstra can jokerini kullanabilir veya sonucu görebilirsin.':'Canların bitti.',style:const TextStyle(fontWeight:FontWeight.w700))],
-              if(session.wrongMillionaire)...[const SizedBox(height:6),const Text('Milyoner yarışması sona erdi.',style:TextStyle(fontWeight:FontWeight.w700))]
+              if(session.wrongMillionaire)...[const SizedBox(height:6),const Text('Milyoner yarışması sona erdi.',style:TextStyle(fontWeight:FontWeight.w700))],
+              if(widget.mode==GameMode.chain&&!isCorrect)...[const SizedBox(height:6),const Text('Zincir sıfırlandı. Yeni bir seri başlat!',style:TextStyle(fontWeight:FontWeight.w700))]
             ]))
         ])),
         Padding(padding:const EdgeInsets.fromLTRB(20,6,20,12),child:SizedBox(width:double.infinity,child:FilledButton.icon(
@@ -756,6 +795,13 @@ class _QuizPageState extends State<QuizPage> with WidgetsBindingObserver {
       ])),
     ));
   }
+}
+class QuestionVisual extends StatelessWidget {
+  final String path;
+  const QuestionVisual({super.key,required this.path});
+  @override Widget build(BuildContext context)=>ClipRRect(borderRadius:BorderRadius.circular(12),child:AspectRatio(
+    aspectRatio:3/2,child:Image.asset(path,fit:BoxFit.contain,semanticLabel:'Soru görseli',
+      errorBuilder:(_,__,___)=>const Center(child:Text('Görsel yüklenemedi.')))));
 }
 class AnswerTile extends StatelessWidget {
   final String letter,text;
@@ -817,6 +863,10 @@ class _ResultPageState extends State<ResultPage> {
           const SizedBox(height:4),Text(result.endReason,style:TextStyle(color:scheme.onSurfaceVariant,fontSize:12),textAlign:TextAlign.center),
           const SizedBox(height:16),Text('${result.correct}/${result.total}',style:const TextStyle(fontSize:52,fontWeight:FontWeight.w900,letterSpacing:-2)),
           Text('%$percentage doğruluk',style:TextStyle(color:scheme.onSurfaceVariant)),
+          if(result.mode==GameMode.chain)...[
+            const SizedBox(height:9),Text('En uzun zincir: ${result.longestChain} • +${result.longestChain*5} XP',
+              textAlign:TextAlign.center,style:const TextStyle(color:gold,fontWeight:FontWeight.w800)),
+          ],
           const SizedBox(height:15),ClipRRect(borderRadius:BorderRadius.circular(10),
             child:LinearProgressIndicator(value:result.total==0?0:result.correct/result.total,minHeight:9,color:mint,backgroundColor:mint.withValues(alpha:.15))),
         ])),
@@ -831,12 +881,13 @@ class _ResultPageState extends State<ResultPage> {
         const SizedBox(height:8),FilledButton.icon(onPressed:busy?null:()=>Navigator.pop(context),
           icon:const Icon(Icons.home_rounded),label:const Text('Arenaya dön')),
         const SizedBox(height:12),TextButton.icon(onPressed:()=>setState(()=>showAnswers=!showAnswers),
-          icon:Icon(showAnswers?Icons.expand_less:Icons.expand_more),label:Text(showAnswers?'Cevapları gizle':'Cevapları incele')),
+          icon:Icon(showAnswers?Icons.expand_less:Icons.expand_more),label:Text(showAnswers?'Cevapları gizle':'Cevapları ve açıklamaları incele')),
         if(showAnswers)...[
           for(var i=0;i<result.questions.length;i++)Padding(padding:const EdgeInsets.only(bottom:8),child:Tile(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Row(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(result.answers[i]==result.questions[i].answer?Icons.check_circle_rounded:Icons.cancel_rounded,
               color:result.answers[i]==result.questions[i].answer?mint:red,size:20),const SizedBox(width:8),
               Expanded(child:Text('${i+1}. ${result.questions[i].prompt}',style:const TextStyle(fontWeight:FontWeight.w800)))]),
+            if(result.questions[i].image!=null)...[const SizedBox(height:9),QuestionVisual(path:result.questions[i].image!)],
             const SizedBox(height:8),
             Text('Cevabın: ${result.questions[i].choices[result.answers[i]]}'),
             const SizedBox(height:3),Text('Doğru cevap: ${result.questions[i].choices[result.questions[i].answer]}',

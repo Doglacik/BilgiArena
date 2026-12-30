@@ -8,7 +8,7 @@ void main(){
   setUpAll(() async {bank=await QuestionBank.load();});
   GameSession session(GameMode mode)=>GameSession(mode,bank.modeRound(mode,'all',Difficulty.mixed,random:Random(22)));
 
-  test('five modes have correct counts and no repeated fact',(){
+  test('existing modes have correct counts and no repeated fact',(){
     const counts={GameMode.classic:10,GameMode.quick:60,GameMode.survival:100,GameMode.millionaire:15,GameMode.trueFalse:10};
     for(final entry in counts.entries){
       final questions=session(entry.key).questions;

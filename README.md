@@ -1,36 +1,35 @@
-# BilgiArena – 1.0.2 (test)
-Android / Flutter • Paket: `com.bilgiarena.app` • Sürüm: `1.0.2+3`
+# BilgiArena – 1.0.3 (test)
 
-## 1.0.2 yenilikleri
-- Günlük Arena: yerel tarihe bağlı 10 benzersiz bilgi, bir günde yalnızca bir tamamlanma, +50 XP ve +25 jeton ek ödül; adil günlük yarışma için joker kapalı.
-- Üç günlük ve üç haftalık görev; ilerleme ve tek seferlik ödül toplama. Haftalar pazartesi başlar.
-- 30 başarı rozeti: oyun, doğru cevaplar, seviyeler, mod rekorları, seri, günlük yarışma, çark ve görevler.
-- 7 günlük hediye takvimi: her gün bir hediye, yedinci hediyeden sonra yeni döngü; ödüllü reklamla günün hediyesini ikiye katlama.
-- Görsel Arena ödül çarkı: günde bir ücretsiz çevirme, ardından bir isteğe bağlı ödüllü reklam hakkı. Kazançlar sadece uygulama içi jetondur.
-- Günlük giriş serisi, en uzun seri, 100 jetonla tek günlük kaçırmayı karşılayan seri koruma.
-- Geliştirilmiş seviye unvanları; önceki XP eşiği değişmez.
-- Android sistem dosya seçicisinden JSON yedek oluşturma ve onayla geri yükleme; mevcut XP, jeton, tema, rekor, istatistik, görev, rozet, hediye ve çark durumunu içerir. Rozetler kayıtlı ilerlemeden tekrar hesaplanır.
-- Önceki beş oyun modu, 600 soru, banner konumu ve test reklamları korunur.
+Android / Flutter • Paket: `com.bilgiarena.app` • Sürüm: `1.0.3+4`
 
-## GitHub güncelleme
-1. ZIP'i çıkar, tüm içeriği mevcut BilgiArena GitHub deposunun köküne yükle.
-2. GitHub dosya yüklemesi gizli klasörü atlayabilir: `.github/workflows/android.yml` dosyasını ZIP'teki yeni içerikle güncelle.
-3. Commit: `BilgiArena v1.0.2 - Daily rewards and JSON backup`.
-4. Actions -> BilgiArena test APK -> başarılı son çalışmada `BilgiArena-v1.0.2-test` Artifact'ını indir.
-5. Yeni APK'yı eskisini kaldırmadan yüklemeyi dene. 1.0.1'deki debug key cache anahtarı aynen tutuldu; önbellek silinmişse imza uyuşmazlığı olabilir. Eski uygulamayı hemen kaldırma.
+## 1.0.3 yenilikleri
 
-## JSON yedekleme
-Profil > JSON yedek oluştur. Android dosya seçicisinden İndirilenler veya başka bir klasör seçip JSON dosyasını kaydet. Uygulamayı kaldırmadan önce yedeği telefonun uygulama dışı bir klasöründe sakla. Profil > Yedeği geri yükle, JSON dosyasını seç ve gösterilen verileri kontrol ettikten sonra onayla. Geçersiz dosya geri yüklenmez; onay verilmeden mevcut veriler değişmez. Bu özellik 1.0.2'den itibaren kullanılabilir; 1.0.1'de dışa aktarım yoktur.
+- 2.000 soruluk yerel havuz: 1.960 metin + 40 görsel soru, 1.080 ayrı bilgi kimliği.
+- Orijinal 600 soru, cevapları ve kimlikleri korunur. Yeni 1.360 metin sorusu, 680 bilgi çiftinin iki farklı sorgu yönünden oluşturulmuştur; bir turda aynı bilgi kimliği tekrarlanmaz.
+- Görseli Tahmin Et: 32 ülke bayrağı ve 8 geometrik şekilden 10 görsel soru. Görseller özgün eğitim çizimleridir; bayraklar 3:2 ölçüye uyarlanmıştır.
+- Bilgi Zinciri: 20 soru, yanlış cevapta zincir sıfırlanır; en uzun zincir kaydedilir ve her adımı 5 ek XP verir.
+- İstatistikler > Yanlışlarım: bu sürümde yanlış cevaplanan sorular kaydedilir. En çok 10 soru tekrar çözülür; doğru cevaplanan soru listeden çıkar.
+- Kategori kartları gerçek metin soru sayılarını gösterir. Görsel sorular klasik veya süreli metin modlarına karışmaz; cevap incelemede görseller gösterilir.
+- Genişletilen soru havuzunda cümle biçiminde açıklamalar yer alır.
+- 1.0.2'deki görevler, Günlük Arena, hediye, çark, 30 rozet, seri koruma, reklamlar ve JSON yedek sistemi korunur. Yeni rekorlar ve yanlış soru listesi de yedeğe dahil edilir.
 
-## Test
-- [ ] Sürüm 1.0.2, mevcut 1.0.1 verileri korunuyor.
-- [ ] Günlük Arena 10 soru, ek ödül, aynı gün ikinci tamamlanma engeli.
-- [ ] Günlük ve haftalık görev ilerlemesi, görev ödülü ve tekrar engeli.
-- [ ] 30 rozet ve kazanılan rozetler.
-- [ ] Günlük hediye, takvim ve reklam bonusu.
-- [ ] Ücretsiz çark, ödüllü ekstra çark, ödül ve tekrar engeli.
-- [ ] Seri ve seri koruma.
-- [ ] JSON yedek kaydet, geri yükle, geçersiz dosyayı reddet.
-- [ ] Önceki oyun modları ve reklamlar çalışıyor.
+## GitHub güncellemesi
+1. Önce mevcut 1.0.2 uygulamasında Profil > JSON yedek oluştur ile kayıtlarını uygulama dışındaki İndirilenler klasörüne kaydet.
+2. ZIP içeriğini mevcut GitHub BilgiArena deposunun köküne yükle.
+3. Commit: `BilgiArena v1.0.3 - Expanded questions and visual modes`.
+4. Gizli `.github/workflows/android.yml` dosyasını ZIP'teki yeni içerikle güncelle.
+5. Actions > BilgiArena test APK > son başarılı çalışmada `BilgiArena-v1.0.3-test` Artifact'ını indir.
+6. Eski uygulamayı kaldırmadan yüklemeyi dene. İmza uyuşmazlığı varsa yedeğin elinde olduğundan emin ol; gerekirse temiz kurulum sonrası Profil > Yedeği geri yükle.
+7. Debug imza cache anahtarı değiştirilmedi, ancak önbellek silinebilir. Kalıcı üretim imzası ayrıca özel anahtar ve GitHub Secrets ile kurulmalıdır.
 
-Soru bankası ve ZIP yapısı yerel olarak doğrulandı. Flutter SDK ortamda bulunmadığından Dart/Flutter testleri ve Android derlemesi GitHub Actions'ta çalışacaktır. JSON dosya seçicisinin gerçek Android cihazda denenmesi gerekir. Yerel tarih ve yerel veri ile çalışır; sunucu doğrulaması, gerçek para ödülü, çevrimiçi yarışma ve üretim reklamları yoktur.
+## Test listesi
+- [ ] 1.0.3 sürümü, mevcut XP/jeton/ödüller ve kayıtlar korunuyor veya yedekten dönüyor.
+- [ ] Yarış ekranında 2.000 toplam soru, 40 görsel ve kategori sayıları görünüyor.
+- [ ] Görsel modda bayrak ve şekil seçenekleri, görseller ve sonuç inceleme çalışıyor.
+- [ ] Görsel soru değiştirme jokeri başka görsel getiriyor.
+- [ ] Bilgi Zinciri 20 soru, doğru zincir artıyor, yanlışta sıfırlanıyor ve en uzun zincir rekoru kaydediliyor.
+- [ ] Yanlış cevaplanan sorular İstatistikler > Yanlışlarım bölümünde görünüyor ve doğru çözülünce kaldırılıyor.
+- [ ] Günlük Arena, görevler, rozetler, hediye, çark ve önceki reklamlar çalışıyor.
+- [ ] JSON yedek yeni kayıtları da koruyor.
+
+Soru yapısı, seçenek/cevap indeksleri, 40 PNG varlığı, ZIP yapısı ve orijinal 600 sorunun korunması doğrulandı. Yeni bilgi içerikleri bağımsız editoryal doğrulamadan geçmemiştir. Zorluk dağılımı başlangıç tahminidir. Bu ortamda Flutter SDK bulunmadığı için Dart/Flutter testleri ve APK derleme GitHub Actions üzerinde çalıştırılmalıdır. Görsel ve soru üreten Python betikleri kaynak olarak eklendi; hazır varlıklar pakette bulunduğundan derleme sırasında Pillow gerekmez. Yalnızca test reklam kimlikleri kullanılır, uygulama yayına hazır imzalı AAB değildir.
