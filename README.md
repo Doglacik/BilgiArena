@@ -1,35 +1,44 @@
-# BilgiArena – 1.0.3 (test)
+# BilgiArena – 1.0.4 (test)
 
-Android / Flutter • Paket: `com.bilgiarena.app` • Sürüm: `1.0.3+4`
+Android / Flutter • Paket: `com.bilgiarena.app` • Sürüm: `1.0.4+5`
 
-## 1.0.3 yenilikleri
-
-- 2.000 soruluk yerel havuz: 1.960 metin + 40 görsel soru, 1.080 ayrı bilgi kimliği.
-- Orijinal 600 soru, cevapları ve kimlikleri korunur. Yeni 1.360 metin sorusu, 680 bilgi çiftinin iki farklı sorgu yönünden oluşturulmuştur; bir turda aynı bilgi kimliği tekrarlanmaz.
-- Görseli Tahmin Et: 32 ülke bayrağı ve 8 geometrik şekilden 10 görsel soru. Görseller özgün eğitim çizimleridir; bayraklar 3:2 ölçüye uyarlanmıştır.
-- Bilgi Zinciri: 20 soru, yanlış cevapta zincir sıfırlanır; en uzun zincir kaydedilir ve her adımı 5 ek XP verir.
-- İstatistikler > Yanlışlarım: bu sürümde yanlış cevaplanan sorular kaydedilir. En çok 10 soru tekrar çözülür; doğru cevaplanan soru listeden çıkar.
-- Kategori kartları gerçek metin soru sayılarını gösterir. Görsel sorular klasik veya süreli metin modlarına karışmaz; cevap incelemede görseller gösterilir.
-- Genişletilen soru havuzunda cümle biçiminde açıklamalar yer alır.
-- 1.0.2'deki görevler, Günlük Arena, hediye, çark, 30 rozet, seri koruma, reklamlar ve JSON yedek sistemi korunur. Yeni rekorlar ve yanlış soru listesi de yedeğe dahil edilir.
+## Yenilikler
+- Ana ekran ve Yarış ekranının üstünde 2.000 toplam soru (1.960 metin + 40 görsel).
+- İstatistik > Yanlışlarım: yalnızca geçmişte yanlış cevaplanan soru kimliklerinin listesi, kalan soru sayısı, 10 soruya kadar tekrar. Başarılı tekrar o soru kimliğini kaldırır. Aynı bilginin farklı soru varyantları ayrı kayıt olabilir.
+- Sonuç > Cevapları ve açıklamaları incele: Tümü / Doğrular / Yanlışlar filtreleri. Tekrar sonucu kaç sorunun listeden çıkarıldığı gösterilir.
+- 7/30 günlük yarışma grafiği, dönemsel doğru/cevaplanan, yarışma XP'si ve kategori yüzdeleri. Tarihli geçmiş 1.0.4 ile tutulmaya başlar; eski toplam kayıtlar korunur.
+- 8 avatar, kişisel rekorlar; avatar ve tarihli kayıtlar JSON yedeğine eklenir.
+- Profil > günlük yarışma hatırlatması, saat seçimi, Android bildirim izni ve test bildirimi. Alarm dakikası yaklaşık; pil optimizasyonu veya zorla durdurma geciktirebilir/engelleyebilir. Cihazdaki bildirim ayarı JSON'a dahil değildir.
+- Önceki oyun modları, 30 rozet, hediyeler, görevler, çark, yedek ve test reklamları korunur.
 
 ## GitHub güncellemesi
-1. Önce mevcut 1.0.2 uygulamasında Profil > JSON yedek oluştur ile kayıtlarını uygulama dışındaki İndirilenler klasörüne kaydet.
-2. ZIP içeriğini mevcut GitHub BilgiArena deposunun köküne yükle.
-3. Commit: `BilgiArena v1.0.3 - Expanded questions and visual modes`.
-4. Gizli `.github/workflows/android.yml` dosyasını ZIP'teki yeni içerikle güncelle.
-5. Actions > BilgiArena test APK > son başarılı çalışmada `BilgiArena-v1.0.3-test` Artifact'ını indir.
-6. Eski uygulamayı kaldırmadan yüklemeyi dene. İmza uyuşmazlığı varsa yedeğin elinde olduğundan emin ol; gerekirse temiz kurulum sonrası Profil > Yedeği geri yükle.
-7. Debug imza cache anahtarı değiştirilmedi, ancak önbellek silinebilir. Kalıcı üretim imzası ayrıca özel anahtar ve GitHub Secrets ile kurulmalıdır.
+1. Önce 1.0.3 uygulamasında Profil > JSON yedek oluştur ile kayıtları uygulama dışındaki İndirilenler klasörüne kaydet.
+2. ZIP içeriğini mevcut GitHub BilgiArena deposunun köküne yükle (gizli .github hariç).
+3. Commit: `BilgiArena v1.0.4 - Review, analytics and profile improvements`.
+4. Gizli `.github/workflows/android.yml` dosyasını ZIP'teki yeni içerikle güncelle. Commit: `Configure v1.0.4 APK workflow and persistent signing`.
+5. İmzalama kurulumunu aşağıdaki gibi tamamla. Secrets yoksa test derlemesi eski debug cache ile devam eder.
+6. Actions > son başarılı çalışma > `BilgiArena-v1.0.4-test` Artifact'ını indir. İlk kalıcı imzalı derleme mevcut debug APK'dan farklı imzalı olabileceği için bir kez yeniden kurulum gerekebilir. Yedek geri yüklenebilir. Aynı anahtar ve paket adı korunduğunda sonraki sürümler güncelleme olarak yüklenebilir.
+
+## Kalıcı APK imzası (bir defalık)
+Anahtar ve şifreler sana ait olmalıdır; burada gerçek anahtar veya şifre yoktur. Windows'ta JDK 17 ve keytool varsa `scripts/create_signing_key.ps1` betiğini PowerShell ile çalıştır veya aşağıdaki komutla kendi anahtarını üret. Güçlü bir parola belirle. PKCS12 ile anahtar parolası ve depo parolası aynıdır. Oluşan özel klasörü güvenli yedekle, anahtarı yeniden oluşturma. Betiği GitHub Actions'ta çalıştırma.
+
+GitHub: https://github.com/Doglacik/BilgiArena/settings/secrets/actions
+Repository secrets > New repository secret:
+- BILGIARENA_KEYSTORE_BASE64: özel klasördeki bilgiarena-keystore-base64.txt dosyasının tüm metni
+- BILGIARENA_STORE_PASSWORD: keytool sırasında belirlediğin depo parolası
+- BILGIARENA_KEY_ALIAS: bilgiarena
+- BILGIARENA_KEY_PASSWORD: aynı parola (PKCS12 için)
+Anahtar ve Base64 dosyasını depoya, sohbetlere veya herkese açık bir alana yükleme. Dört secret da varsa workflow özel anahtar ile release APK oluşturur. Eksik secret varsa bilinçli olarak hata verir. Hiç secret yoksa eski debug imzası ile test APK oluşturur. Her iki yapıda reklamlar test reklamıdır. Google Play yayın imzalama süreci ayrıca yapılandırılmalıdır.
 
 ## Test listesi
-- [ ] 1.0.3 sürümü, mevcut XP/jeton/ödüller ve kayıtlar korunuyor veya yedekten dönüyor.
-- [ ] Yarış ekranında 2.000 toplam soru, 40 görsel ve kategori sayıları görünüyor.
-- [ ] Görsel modda bayrak ve şekil seçenekleri, görseller ve sonuç inceleme çalışıyor.
-- [ ] Görsel soru değiştirme jokeri başka görsel getiriyor.
-- [ ] Bilgi Zinciri 20 soru, doğru zincir artıyor, yanlışta sıfırlanıyor ve en uzun zincir rekoru kaydediliyor.
-- [ ] Yanlış cevaplanan sorular İstatistikler > Yanlışlarım bölümünde görünüyor ve doğru çözülünce kaldırılıyor.
-- [ ] Günlük Arena, görevler, rozetler, hediye, çark ve önceki reklamlar çalışıyor.
-- [ ] JSON yedek yeni kayıtları da koruyor.
+- [ ] Sürüm, 2.000 toplam soru ve eski kayıtlar.
+- [ ] Yanlışlarım listesinde yalnızca yanlışlar, doğru tekrar sonrası kalan sayı azalıyor.
+- [ ] Sonuç filtreleri.
+- [ ] Günlük yarışma sonrası 7/30 gün grafiği ve dönemsel değerler.
+- [ ] Avatar seçimi ve yeniden açılışta korunması.
+- [ ] Hatırlatma izni, saat seçimi, test bildirimi, günlük hatırlatma ve kapatma.
+- [ ] JSON yedek/geri yükleme (avatar, geçmiş, yanlışlar, önceki kayıtlar).
+- [ ] Önceki oyun modları, görevler, ödüller ve reklamlar.
+- [ ] Kalıcı imzalı APK ilk kurulumu ve sonraki sürümde üstüne güncelleme.
 
-Soru yapısı, seçenek/cevap indeksleri, 40 PNG varlığı, ZIP yapısı ve orijinal 600 sorunun korunması doğrulandı. Yeni bilgi içerikleri bağımsız editoryal doğrulamadan geçmemiştir. Zorluk dağılımı başlangıç tahminidir. Bu ortamda Flutter SDK bulunmadığı için Dart/Flutter testleri ve APK derleme GitHub Actions üzerinde çalıştırılmalıdır. Görsel ve soru üreten Python betikleri kaynak olarak eklendi; hazır varlıklar pakette bulunduğundan derleme sırasında Pillow gerekmez. Yalnızca test reklam kimlikleri kullanılır, uygulama yayına hazır imzalı AAB değildir.
+Flutter SDK yerelde olmadığından derleme, Flutter testleri, gerçek cihaz bildirimleri ve kalıcı imzalı APK'nın cihazda güncellenmesi CI/telefon üzerinde doğrulanmalıdır. Soru bankası önceki sürümle aynıdır.

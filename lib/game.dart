@@ -75,10 +75,11 @@ class QuestionBank {
   int get textCount=>questions.where((q)=>!q.isVisual).length;
   int get visualCount=>questions.where((q)=>q.isVisual).length;
   int countFor(String category)=>questions.where((q)=>!q.isVisual&&q.category==category).length;
-  int reviewCount(List<String> ids){
+  List<Question> reviewQuestions(List<String> ids){
     final wanted=ids.toSet();
-    return questions.where((q)=>wanted.contains(q.id)).map((q)=>q.factId).toSet().length;
+    return questions.where((q)=>wanted.contains(q.id)).toList();
   }
+  int reviewCount(List<String> ids)=>reviewQuestions(ids).length;
   static Future<QuestionBank> load() async {
     final text = await rootBundle.loadString('assets/questions.json');
     return QuestionBank((jsonDecode(text) as List).map((j) => Question.fromJson(Map<String,dynamic>.from(j as Map))).toList());
@@ -249,19 +250,21 @@ class PlayerData {
   final String lastGift;
   final ArenaProgress progress;
   final List<String> missedIds;
+  final int avatar;
+  final Map<String,List<int>> dailyStats; // games, correct, answered, round XP
   const PlayerData({this.xp = 0, this.coins = 0, this.games = 0, this.correct = 0,
     this.answered = 0, this.best = 0, this.dark = true, this.categoryStats = const {},
-    this.lastGift = '', this.modeBests=const {},this.progress=const ArenaProgress(),this.missedIds=const []});
+    this.lastGift = '', this.modeBests=const {},this.progress=const ArenaProgress(),this.missedIds=const [],this.avatar=0,this.dailyStats=const {}});
   int modeBest(GameMode mode)=>modeBests[mode.name]??(mode==GameMode.classic?best:0);
   int get level => xp ~/ 200 + 1;
   int get levelXp => xp % 200;
   int get accuracy => answered == 0 ? 0 : (correct * 100 / answered).round();
   PlayerData copyWith({int? xp, int? coins, int? games, int? correct, int? answered, int? best,
-    bool? dark, Map<String,List<int>>? categoryStats, String? lastGift,Map<String,int>? modeBests,ArenaProgress? progress,List<String>? missedIds}) => PlayerData(
+    bool? dark, Map<String,List<int>>? categoryStats, String? lastGift,Map<String,int>? modeBests,ArenaProgress? progress,List<String>? missedIds,int? avatar,Map<String,List<int>>? dailyStats}) => PlayerData(
       xp: xp ?? this.xp, coins: coins ?? this.coins, games: games ?? this.games,
       correct: correct ?? this.correct, answered: answered ?? this.answered, best: best ?? this.best,
       dark: dark ?? this.dark, categoryStats: categoryStats ?? this.categoryStats,
-      lastGift: lastGift ?? this.lastGift,modeBests:modeBests??this.modeBests,progress:progress??this.progress,missedIds:missedIds??this.missedIds);
+      lastGift: lastGift ?? this.lastGift,modeBests:modeBests??this.modeBests,progress:progress??this.progress,missedIds:missedIds??this.missedIds,avatar:avatar??this.avatar,dailyStats:dailyStats??this.dailyStats);
   PlayerData touch(DateTime when)=>copyWith(progress:progress.roll(when));
   PlayerData claimTask(TaskSpec task,DateTime now){
     final p=progress.roll(now).claim(task);
@@ -298,14 +301,21 @@ class PlayerData {
       final q=result.questions[i];
       if(result.answers[i]==q.answer){missed.remove(q.id);}else{missed.add(q.id);}
     }
+    final days=dailyStats.map((k,v)=>MapEntry(k,List<int>.of(v)));
+    if(result.total>0){
+      final entry=days.putIfAbsent(dayKey(result.date),()=>[0,0,0,0]);
+      entry[0]++;entry[1]+=result.correct;entry[2]+=result.total;entry[3]+=result.xp;
+      final keys=days.keys.toList()..sort();
+      for(final key in keys.take(max(0,keys.length-366))){days.remove(key);}
+    }
     final records=Map<String,int>.from(modeBests);
     records[result.mode.name]=max(modeBest(result.mode),result.recordScore);
     return copyWith(xp: xp + result.xp, coins: coins + result.coins, games: games + 1,
       correct: correct + result.correct, answered: answered + result.total,
-      best:result.mode==GameMode.classic?max(best,result.correct):best,categoryStats:stats,modeBests:records,progress:progress.record(result.correct,result.date,arena:daily,played:result.total>0),missedIds:missed.toList()..sort());
+      best:result.mode==GameMode.classic?max(best,result.correct):best,categoryStats:stats,modeBests:records,progress:progress.record(result.correct,result.date,arena:daily,played:result.total>0),missedIds:missed.toList()..sort(),dailyStats:days);
   }
   Map<String,dynamic> toJson() => {'xp':xp,'coins':coins,'games':games,'correct':correct,
-    'answered':answered,'best':best,'dark':dark,'categoryStats':categoryStats,'lastGift':lastGift,'modeBests':modeBests,'progress':progress.toJson(),'missedIds':missedIds};
+    'answered':answered,'best':best,'dark':dark,'categoryStats':categoryStats,'lastGift':lastGift,'modeBests':modeBests,'progress':progress.toJson(),'missedIds':missedIds,'avatar':avatar,'dailyStats':dailyStats};
   factory PlayerData.fromJson(Map<String,dynamic> j) => PlayerData(
     xp: j['xp'] as int? ?? 0, coins: j['coins'] as int? ?? 0,
     games:j['games'] as int? ?? 0, correct:j['correct'] as int? ?? 0,
@@ -314,6 +324,8 @@ class PlayerData {
     modeBests: Map<String,int>.from(j['modeBests'] as Map? ?? {}),
     progress:ArenaProgress.fromJson(Map<String,dynamic>.from(j['progress'] as Map? ?? {})),
     missedIds:List<String>.from(j['missedIds'] as List? ?? []),
+    avatar:j['avatar'] as int? ?? 0,
+    dailyStats:(j['dailyStats'] as Map? ?? {}).map((k,v)=>MapEntry(k as String,List<int>.from(v as List))),
     categoryStats: (j['categoryStats'] as Map? ?? {}).map((k,v) => MapEntry(k as String,List<int>.from(v as List))),
   );
 }
@@ -339,6 +351,8 @@ class BackupCodec {
       p.modeBests.entries.any((e)=>!GameMode.values.any((m)=>m.name==e.key)||!valid(e.value)||e.value>100)||
       !p.progress.values.values.every(valid)||p.progress.n('shield')>1||
       p.progress.n('lastGiftValue')>120||
+      p.avatar<0||p.avatar>=8||p.dailyStats.length>366||
+      p.dailyStats.entries.any((e)=>!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(e.key)||DateTime.tryParse(e.key)==null||e.value.length!=4||!e.value.every(valid)||e.value[1]>e.value[2])||
       p.missedIds.length>3000||p.missedIds.any((id)=>id.isEmpty||id.length>128)||
       p.progress.dates.values.any((v)=>!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(v)||DateTime.tryParse(v)==null)){
       throw const FormatException('Yedek verisi doğrulanamadı.');
