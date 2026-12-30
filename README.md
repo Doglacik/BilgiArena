@@ -1,54 +1,46 @@
-# BilgiArena – 1.0.0 (test)
+# BilgiArena – 1.0.1 (test)
+Android / Flutter • Paket: `com.bilgiarena.app` • Sürüm: `1.0.1+2`
 
-Android / Flutter • Paket: `com.bilgiarena.app` • Sürüm: `1.0.0+1`
+## 1.0.1 yenilikleri
+- **Klasik:** 10 soru, 12 kategori, kolay/orta/zor/karışık.
+- **Hızlı Yarışma:** 60 saniye, en çok 60 benzersiz bilgi; isteğe bağlı ödüllü reklamla bir kez +15 saniye. Süre, aktif oyun ekranında işler; reklam ve çıkış onayında durur.
+- **Hayatta Kal:** 3 can, yanlış cevapta bir can azalır, en çok 100 soru. Bir defa ödüllü reklamla +1 can; sıfır canda da kullanılabilir.
+- **Milyoner:** 5 kolay + 5 orta + 5 zor soru; ilk yanlış cevapta sonlanır.
+- **Doğru/Yanlış:** 10 iki seçenekli soru; sunulan örnek cevabın doğru olup olmadığı belirlenir.
+- %50 jokeri (iki yanlış seçeneği kaldırır), soru değiştirme jokeri. Her joker sadece bir defa ve reklam ödülü kazanıldıktan sonra kullanılır. Doğru/Yanlış'ta %50 yoktur. Soru değiştirmede aynı zorlukta kullanılmamış bilgi yoksa aynı kategoride başka zorluk seçilebilir; Milyoner'de seviye korunur.
+- Mod bazlı rekorlar; mevcut XP, jeton, klasik rekor, tema, kategori performansı, oyun sayısı korunur.
+- Banner alt menünün hemen üstünde; her 3 tamamlanmış tur sonrası hazırsa geçiş reklamı; sonuç ekranı ödüllü jeton artırma. Sadece Google test kimlikleri.
+- 600 soruluk önceki yerel soru bankası korunur (360 farklı temel bilgi; bazı bilgiler iki yönlü sorulur). Oyunlar çevrimdışı çalışır, reklamlar bağlantı gerektirir.
 
-## Bu sürüm
-- Lacivert, mor ve altın renkli özgün ana ekran, açık/koyu tema ve uygulama ikonu.
-- 12 kategori, 600 soru (360 farklı bilgi; bazı bilgiler iki yönden sorulur).
-- Kolay / Orta / Zor / Karışık. 10 soruluk klasik yarışma; aynı bilgi bir turda tekrarlanmaz.
-- Her cevapta doğru/yanlış geri bildirimi, sonuç ekranı ve tüm cevapların incelenmesi.
-- XP, jeton, seviye, doğruluk, kişisel rekor ve kategori bazında performans.
-- SharedPreferences ile cihaz içi kalıcı kayıt. Yarışmalar internet olmadan oynanabilir.
-- AdMob yalnızca Google test kimlikleri: ana menünün hemen üstünde banner, tamamlanan her üçüncü yarışmadan dönüşte geçiş reklamı (hazırsa), sonuç ekranında isteğe bağlı jetonu ikiye katlayan ödüllü reklam.
-- Ağ yoksa reklam gösterilmeyebilir; oyun çalışmaya devam eder.
+## Mevcut GitHub deposunu güncelleme
+1. ZIP'i çıkar. İçeriği mevcut BilgiArena deposunun köküne yükle; klasörleri ve dosyaları aynı adlarla güncelle. ZIP'in kendisini yükleme.
+2. Gizli `.github/workflows/android.yml` dosyası yükleme ekranında atlanıyorsa, GitHub'da mevcut workflow dosyasını açıp ZIP'teki yeni dosyanın içeriğini yapıştır.
+3. Commit: `BilgiArena v1.0.1 - New game modes and jokers`.
+4. Actions -> BilgiArena test APK -> başarılı son çalışmanın Artifacts bölümünden `BilgiArena-v1.0.1-test` dosyasını indir. Zip'teki test APK'yı çıkar.
+5. Eski uygulamayı kaldırmadan yükseltmeyi dene.
 
-## GitHub'dan test APK oluşturma
+**Debug imzası uyarısı:** Aynı paket adı ve kayıt anahtarı korunmuştur. Ancak 1.0.0 GitHub çalışmasındaki geçici debug imza anahtarı elde değilse Android güncellemeyi reddedebilir. Bu durumda eski uygulamayı VERİLERİNİ KORUMAK İSTİYORSAN kaldırma; hata ekranını paylaş. Yeni workflow gelecekteki debug derlemeleri için anahtarı cache'lemeyi dener (cache silinebilir). Yayın için kalıcı özel imza anahtarı gerekir.
 
-1. GitHub'da yeni bir **BilgiArena** deposu oluştur (boş repo yeterli).
-2. ZIP dosyasını çıkar. İçeriğindeki `pubspec.yaml`, `assets`, `lib`, `test`, `scripts`, **.github** ve diğer dosyaların tamamını repo köküne yükle. ZIP dosyasının kendisini yükleme. Özellikle `.github/workflows/android.yml` dosyasını atlama.
-3. Actions sekmesinde **BilgiArena test APK** iş akışını seç. Otomatik tetiklenmediyse **Run workflow** ile başlat.
-4. Başarılı iş akışının en altındaki Artifacts bölümünde **BilgiArena-v1.0.0-test** dosyasını indir.
-5. Artifacts ZIP'ini çıkar ve içindeki `BilgiArena-v1.0.0-test.apk` dosyasını telefonuna yükle.
-
-İş akışı Flutter 3.29.3 ve Java 17 ile Android Gradle projesini geçici bir klasörde oluşturur, paket adını, test AdMob uygulama kimliğini ve ikonu ayarlar; ardından analiz, test ve debug APK derlemesini yapar.
-
-## Bilgisayarda çalıştırma (Flutter 3.29.3 + Android SDK + JDK 17)
-Linux/macOS/Git Bash ortamı:
+## Yerel derleme
+Flutter 3.29.3 ve JDK 17:
 ```sh
 python3 scripts/validate_questions.py
 bash scripts/bootstrap_android.sh
 flutter pub get
 flutter analyze
 flutter test
-flutter run
-# veya:
 flutter build apk --debug
 ```
-APK: `build/app/outputs/flutter-apk/app-debug.apk`.
 
-## Test kontrol listesi
-- [ ] Kurulum, ana ekran ve tüm alt menüler
-- [ ] 12 kategori, zorluk seçimleri, karışık klasik yarışma
-- [ ] 10 cevap, doğru/yanlış göstergesi, sonuç ve cevap inceleme
-- [ ] Kazanılan XP/jeton, istatistik, seviye ve rekor
-- [ ] Uygulamayı kapat/aç: kayıt ve tema korunuyor
-- [ ] İnternet kapalıyken soru çözme
-- [ ] İnternet açıkken test banner; alt menünün hemen üstü
-- [ ] 3 yarışmadan sonra, reklam hazırsa, test geçiş reklamı
-- [ ] İsteğe bağlı ödüllü reklam tamamen izlenince yalnızca bir kere ek jeton
-- [ ] Küçük ekranda ve büyük yazı ölçeğinde metinlerin okunabilirliği
+## Kontrol
+- [ ] 1.0.0 kayıtları ve tema güncelleme sonrasında korunuyor.
+- [ ] Klasik yarışma, istatistik ve mevcut reklamlar çalışıyor.
+- [ ] Hızlı Yarışma süresi 60 sn, +15 sn reklamı yalnızca bir defa.
+- [ ] Hayatta Kal 3 can, yanlışlar can azaltıyor; ekstra can ve sıfır can sonucu çalışıyor.
+- [ ] Milyoner 15 soru, seviyeler kademeli, ilk yanlışta bitiyor.
+- [ ] Doğru/Yanlış iki seçenek ve doğru puanlama.
+- [ ] %50 doğru seçeneği kaldırmıyor; soru değiştirme yeni bilgi sunuyor.
+- [ ] Reklam erken kapanırsa joker/bonus verilmiyor.
+- [ ] Mod rekorları kapanıp açınca korunuyor.
 
-## Önemli notlar
-Bu ilk sürümün kaynak kodu ve soru bankası hazırlandı. Soru bankası yapısal doğrulamadan geçti; soruların bağımsız editoryal doğrulaması ve fiziksel cihaz testi yapılmadı. Zorluk dağılımı başlangıçta tahminidir ve güncellenebilir. Bu çalışma ortamında Flutter SDK bulunmadığından gerçek derleme, Dart analiz ve Flutter testlerinin çalıştırılması ilk GitHub Actions koşusuna bırakılmıştır.
- 
-Bu bir yayın paketi değildir: APK debug imzalıdır ve AdMob yalnızca test kimlikleri kullanır. Google Play yayını için üretim imzası, AAB, gizlilik politikası, Veri Güvenliği beyanları, gerçek reklam kimlikleri ve gerekli rıza/izin yönetimi ayrıca ayarlanmalıdır. Diğer oyun modları, günlük görevler/jokerler ve çevrimiçi özellikler sonraki sürümlerde eklenir.
+Soru bankası ve paket yapısı yerel olarak kontrol edilmiştir. Bu ortamda Flutter SDK olmadığından Dart/Flutter testleri ve APK derleme ilk GitHub Actions koşusunda gerçekleştirilecektir. Bu test sürümü üretim AAB'si değildir; gerçek AdMob kimlikleri, gizlilik/izinler ve yayın imzalaması sonraki aşamaya bırakılmıştır.

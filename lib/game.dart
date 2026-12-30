@@ -3,6 +3,23 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+enum GameMode { classic, quick, survival, millionaire, trueFalse }
+extension GameModeText on GameMode {
+  String get label => switch(this) {
+    GameMode.classic => 'Klasik Yarışma',
+    GameMode.quick => 'Hızlı Yarışma',
+    GameMode.survival => 'Hayatta Kal',
+    GameMode.millionaire => 'Milyoner',
+    GameMode.trueFalse => 'Doğru / Yanlış',
+  };
+  String get rule => switch(this) {
+    GameMode.classic => '10 soru • Süre sınırsız',
+    GameMode.quick => '60 saniye • En çok 60 soru',
+    GameMode.survival => '3 can • En çok 100 soru',
+    GameMode.millionaire => '15 soru • Bir yanlışta biter',
+    GameMode.trueFalse => '10 soru • İki seçenek',
+  };
+}
 enum Difficulty { easy, medium, hard, mixed }
 extension DifficultyText on Difficulty {
   String get label => switch (this) {
@@ -25,6 +42,15 @@ class Question {
     explanation: j['explanation'] as String, difficulty: Difficulty.values.byName(j['difficulty'] as String),
     choices: List<String>.from(j['choices'] as List), answer: j['answer'] as int,
   );
+  Question asTrueFalse(Random rng) {
+    final truth = rng.nextBool();
+    final wrongs = List<int>.generate(choices.length,(i)=>i).where((i)=>i!=answer).toList();
+    final option = truth ? choices[answer] : choices[wrongs[rng.nextInt(wrongs.length)]];
+    return Question(id:id, factId:factId, category:category, difficulty:difficulty,
+      prompt:'$prompt\n\nÖnerilen cevap: $option',
+      choices:const ['Doğru','Yanlış'], answer:truth?0:1,
+      explanation:'Doğru cevap: ${choices[answer]}. $explanation');
+  }
   Question shuffled(Random rng) {
     final indices = List<int>.generate(choices.length, (i) => i)..shuffle(rng);
     return Question(id: id, factId: factId, category: category, prompt: prompt,
@@ -53,6 +79,99 @@ class QuestionBank {
     if (result.length != count) throw StateError('Yeterli soru bulunamadı.');
     return result;
   }
+  List<Question> modeRound(GameMode mode, String category, Difficulty difficulty, {Random? random}) {
+    final rng=random??Random();
+    switch(mode){
+      case GameMode.classic: return round(category,difficulty,random:rng);
+      case GameMode.quick: return round('all',Difficulty.mixed,count:60,random:rng);
+      case GameMode.survival: return round('all',Difficulty.mixed,count:100,random:rng);
+      case GameMode.millionaire:
+        return [
+          ...round('all',Difficulty.easy,count:5,random:rng),
+          ...round('all',Difficulty.medium,count:5,random:rng),
+          ...round('all',Difficulty.hard,count:5,random:rng),
+        ];
+      case GameMode.trueFalse:
+        return round('all',Difficulty.mixed,random:rng).map((q)=>q.asTrueFalse(rng)).toList();
+    }
+  }
+  Question? replacement(Question current, String category, GameMode mode,
+    Set<String> excluded, {Random? random}) {
+    final rng=random??Random();
+    final pool=questions.where((q)=>(category=='all'||q.category==category)
+      && !excluded.contains(q.factId)).toList();
+    if(pool.isEmpty)return null;
+    final same=pool.where((q)=>q.difficulty==current.difficulty).toList();
+    // Milyoner questions retain their exact difficulty stage.
+    if(mode==GameMode.millionaire && same.isEmpty)return null;
+    final candidates=same.isNotEmpty?same:pool;
+    final q=candidates[rng.nextInt(candidates.length)].shuffled(rng);
+    return mode==GameMode.trueFalse?q.asTrueFalse(rng):q;
+  }
+}
+
+/// The game state is separated from the UI/advertisements so scoring and
+/// one-time joker redemption can be tested without plugins.
+class GameSession {
+  final GameMode mode;
+  final List<Question> questions;
+  final List<int> answers=[];
+  final Set<String> retired={};
+  final Set<int> eliminated={};
+  int index=0, seconds=60, lives=3;
+  bool halfUsed=false, replaceUsed=false, timeUsed=false, lifeUsed=false;
+  GameSession(this.mode,List<Question> planned):questions=List.of(planned){
+    if(questions.isEmpty)throw ArgumentError('Boş yarışma');
+  }
+  Question get current=>questions[index];
+  int? get selected=>answers.length>index?answers[index]:null;
+  bool get answered=>selected!=null;
+  int get score=>List.generate(answers.length,(i)=>answers[i]==questions[i].answer).where((b)=>b).length;
+  bool get timedOut=>mode==GameMode.quick&&seconds<=0;
+  bool get outOfLives=>mode==GameMode.survival&&lives<=0;
+  bool get wrongMillionaire=>mode==GameMode.millionaire&&answered&&selected!=current.answer;
+  bool get mustEnd=>timedOut||outOfLives||wrongMillionaire||(answered&&index+1==questions.length);
+  bool get canHalf=>!answered&&!timedOut&&!halfUsed&&current.choices.length==4;
+  bool get canReplace=>!answered&&!timedOut&&!replaceUsed;
+  bool get canTime=>mode==GameMode.quick&&!timeUsed&&!timedOut&&!mustEnd;
+  bool get canLife=>mode==GameMode.survival&&!lifeUsed&&lives<3&&!(answered&&index+1==questions.length);
+  Set<String> get excluded=>{...retired,...questions.map((q)=>q.factId)};
+  bool choose(int choice){
+    if(answered||mustEnd||choice<0||choice>=current.choices.length||eliminated.contains(choice))return false;
+    answers.add(choice);
+    if(mode==GameMode.survival&&choice!=current.answer)lives--;
+    return true;
+  }
+  bool advance(){
+    if(!answered||mustEnd)return false;
+    index++;eliminated.clear();return true;
+  }
+  bool tick(){
+    if(mode!=GameMode.quick||timedOut||mustEnd)return false;
+    seconds--;return true;
+  }
+  bool useHalf({Random? random}){
+    if(!canHalf)return false;
+    final wrongs=List<int>.generate(current.choices.length,(i)=>i).where((i)=>i!=current.answer).toList()..shuffle(random??Random());
+    eliminated.addAll(wrongs.take(2));halfUsed=true;return true;
+  }
+  bool useReplacement(Question replacement){
+    if(!canReplace||excluded.contains(replacement.factId))return false;
+    retired.add(current.factId);
+    questions[index]=replacement;eliminated.clear();replaceUsed=true;return true;
+  }
+  bool useTime(){
+    if(!canTime)return false;
+    seconds+=15;timeUsed=true;return true;
+  }
+  bool useLife(){
+    if(!canLife)return false;
+    lives++;lifeUsed=true;return true;
+  }
+  RoundResult result(String category,Difficulty difficulty){
+    final reason=timedOut?'Süre doldu':outOfLives?'Canların bitti':wrongMillionaire?'Yanlış cevap — yarışma sona erdi':'Yarışma tamamlandı';
+    return RoundResult(category,difficulty,questions.take(answers.length).toList(),List.of(answers),mode:mode,endReason:reason);
+  }
 }
 class RoundResult {
   final String category;
@@ -60,29 +179,34 @@ class RoundResult {
   final List<Question> questions;
   final List<int> answers;
   final DateTime date;
-  RoundResult(this.category, this.difficulty, this.questions, this.answers, {DateTime? date}) : date = date ?? DateTime.now();
+  final GameMode mode;
+  final String endReason;
+  RoundResult(this.category, this.difficulty, this.questions, this.answers,
+      {DateTime? date,this.mode=GameMode.classic,this.endReason='Yarışma tamamlandı'}) : date = date ?? DateTime.now();
   int get correct => List.generate(questions.length, (i) => answers[i] == questions[i].answer).where((v) => v).length;
   int get total => questions.length;
-  int get xp => 10 + correct * 10;
-  int get coins => 5 + correct * 3;
+  int get xp => total==0?0:10 + correct * 10;
+  int get coins => total==0?0:5 + correct * 3;
 }
 class PlayerData {
   final int xp, coins, games, correct, answered, best;
   final bool dark;
   final Map<String, List<int>> categoryStats;
+  final Map<String,int> modeBests;
   final String lastGift;
   const PlayerData({this.xp = 0, this.coins = 0, this.games = 0, this.correct = 0,
     this.answered = 0, this.best = 0, this.dark = true, this.categoryStats = const {},
-    this.lastGift = ''});
+    this.lastGift = '', this.modeBests=const {}});
+  int modeBest(GameMode mode)=>modeBests[mode.name]??(mode==GameMode.classic?best:0);
   int get level => xp ~/ 200 + 1;
   int get levelXp => xp % 200;
   int get accuracy => answered == 0 ? 0 : (correct * 100 / answered).round();
   PlayerData copyWith({int? xp, int? coins, int? games, int? correct, int? answered, int? best,
-    bool? dark, Map<String,List<int>>? categoryStats, String? lastGift}) => PlayerData(
+    bool? dark, Map<String,List<int>>? categoryStats, String? lastGift,Map<String,int>? modeBests}) => PlayerData(
       xp: xp ?? this.xp, coins: coins ?? this.coins, games: games ?? this.games,
       correct: correct ?? this.correct, answered: answered ?? this.answered, best: best ?? this.best,
       dark: dark ?? this.dark, categoryStats: categoryStats ?? this.categoryStats,
-      lastGift: lastGift ?? this.lastGift);
+      lastGift: lastGift ?? this.lastGift,modeBests:modeBests??this.modeBests);
   PlayerData record(RoundResult result) {
     final stats = categoryStats.map((k,v) => MapEntry(k,List<int>.of(v)));
     for (var i=0;i<result.questions.length;i++) {
@@ -91,17 +215,20 @@ class PlayerData {
       entry[0] += result.answers[i] == q.answer ? 1 : 0;
       entry[1] += 1;
     }
+    final records=Map<String,int>.from(modeBests);
+    records[result.mode.name]=max(modeBest(result.mode),result.correct);
     return copyWith(xp: xp + result.xp, coins: coins + result.coins, games: games + 1,
       correct: correct + result.correct, answered: answered + result.total,
-      best: max(best,result.correct), categoryStats: stats);
+      best:result.mode==GameMode.classic?max(best,result.correct):best,categoryStats:stats,modeBests:records);
   }
   Map<String,dynamic> toJson() => {'xp':xp,'coins':coins,'games':games,'correct':correct,
-    'answered':answered,'best':best,'dark':dark,'categoryStats':categoryStats,'lastGift':lastGift};
+    'answered':answered,'best':best,'dark':dark,'categoryStats':categoryStats,'lastGift':lastGift,'modeBests':modeBests};
   factory PlayerData.fromJson(Map<String,dynamic> j) => PlayerData(
     xp: j['xp'] as int? ?? 0, coins: j['coins'] as int? ?? 0,
     games:j['games'] as int? ?? 0, correct:j['correct'] as int? ?? 0,
     answered:j['answered'] as int? ?? 0, best:j['best'] as int? ?? 0,
     dark:j['dark'] as bool? ?? true, lastGift:j['lastGift'] as String? ?? '',
+    modeBests: Map<String,int>.from(j['modeBests'] as Map? ?? {}),
     categoryStats: (j['categoryStats'] as Map? ?? {}).map((k,v) => MapEntry(k as String,List<int>.from(v as List))),
   );
 }
