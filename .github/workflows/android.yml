@@ -9,7 +9,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -36,16 +36,40 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: bilgiarena-debug-signing-v1
-      - name: Build debug test APK
-        run: flutter build apk --debug
-      - name: Name APK
+      - name: Configure Android and build APK
+        env:
+          ARENA_KEYSTORE_BASE64: ${{ secrets.BILGIARENA_KEYSTORE_BASE64 }}
+          ARENA_STORE_PASSWORD: ${{ secrets.BILGIARENA_STORE_PASSWORD }}
+          ARENA_KEY_ALIAS: ${{ secrets.BILGIARENA_KEY_ALIAS }}
+          ARENA_KEY_PASSWORD: ${{ secrets.BILGIARENA_KEY_PASSWORD }}
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p dist
-          cp build/app/outputs/flutter-apk/app-debug.apk dist/BilgiArena-v1.0.3-test.apk
+          if [[ -n "$ARENA_KEYSTORE_BASE64$ARENA_STORE_PASSWORD$ARENA_KEY_ALIAS$ARENA_KEY_PASSWORD" ]]; then
+            if [[ -z "$ARENA_KEYSTORE_BASE64" || -z "$ARENA_STORE_PASSWORD" || -z "$ARENA_KEY_ALIAS" || -z "$ARENA_KEY_PASSWORD" ]]; then
+              echo "::error::All four BilgiArena signing secrets are required."
+              exit 1
+            fi
+            export ARENA_KEYSTORE_PATH="$RUNNER_TEMP/bilgiarena-signing.p12"
+            trap 'rm -f "$ARENA_KEYSTORE_PATH"' EXIT
+            umask 077
+            printf '%s' "$ARENA_KEYSTORE_BASE64" | base64 --decode > "$ARENA_KEYSTORE_PATH"
+            unset ARENA_KEYSTORE_BASE64
+            bash scripts/bootstrap_android.sh
+            flutter build apk --release
+            cp build/app/outputs/flutter-apk/app-release.apk dist/BilgiArena-v1.0.4-test.apk
+            echo "Persistent signing key used (test ads remain enabled)."
+          else
+            echo "::warning::Signing secrets not configured; using cached debug signing."
+            bash scripts/bootstrap_android.sh
+            flutter build apk --debug
+            cp build/app/outputs/flutter-apk/app-debug.apk dist/BilgiArena-v1.0.4-test.apk
+          fi
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: BilgiArena-v1.0.3-test
-          path: dist/BilgiArena-v1.0.3-test.apk
+          name: BilgiArena-v1.0.4-test
+          path: dist/BilgiArena-v1.0.4-test.apk
           if-no-files-found: error
           retention-days: 14
