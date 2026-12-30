@@ -2,8 +2,9 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'progress.dart';
 
-enum GameMode { classic, quick, survival, millionaire, trueFalse }
+enum GameMode { classic, quick, survival, millionaire, trueFalse, daily }
 extension GameModeText on GameMode {
   String get label => switch(this) {
     GameMode.classic => 'Klasik Yarışma',
@@ -11,6 +12,7 @@ extension GameModeText on GameMode {
     GameMode.survival => 'Hayatta Kal',
     GameMode.millionaire => 'Milyoner',
     GameMode.trueFalse => 'Doğru / Yanlış',
+    GameMode.daily => 'Günlük Arena',
   };
   String get rule => switch(this) {
     GameMode.classic => '10 soru • Süre sınırsız',
@@ -18,6 +20,7 @@ extension GameModeText on GameMode {
     GameMode.survival => '3 can • En çok 100 soru',
     GameMode.millionaire => '15 soru • Bir yanlışta biter',
     GameMode.trueFalse => '10 soru • İki seçenek',
+    GameMode.daily => '10 soru • Günde bir kez',
   };
 }
 enum Difficulty { easy, medium, hard, mixed }
@@ -79,10 +82,15 @@ class QuestionBank {
     if (result.length != count) throw StateError('Yeterli soru bulunamadı.');
     return result;
   }
-  List<Question> modeRound(GameMode mode, String category, Difficulty difficulty, {Random? random}) {
+  List<Question> dailyRound(DateTime date){
+    final seed=date.year*10000+date.month*100+date.day;
+    return round('all',Difficulty.mixed,random:Random(seed));
+  }
+  List<Question> modeRound(GameMode mode, String category, Difficulty difficulty, {Random? random,DateTime? date}) {
     final rng=random??Random();
     switch(mode){
       case GameMode.classic: return round(category,difficulty,random:rng);
+      case GameMode.daily: return dailyRound(date??DateTime.now());
       case GameMode.quick: return round('all',Difficulty.mixed,count:60,random:rng);
       case GameMode.survival: return round('all',Difficulty.mixed,count:100,random:rng);
       case GameMode.millionaire:
@@ -131,8 +139,8 @@ class GameSession {
   bool get outOfLives=>mode==GameMode.survival&&lives<=0;
   bool get wrongMillionaire=>mode==GameMode.millionaire&&answered&&selected!=current.answer;
   bool get mustEnd=>timedOut||outOfLives||wrongMillionaire||(answered&&index+1==questions.length);
-  bool get canHalf=>!answered&&!timedOut&&!halfUsed&&current.choices.length==4;
-  bool get canReplace=>!answered&&!timedOut&&!replaceUsed;
+  bool get canHalf=>mode!=GameMode.daily&&!answered&&!timedOut&&!halfUsed&&current.choices.length==4;
+  bool get canReplace=>mode!=GameMode.daily&&!answered&&!timedOut&&!replaceUsed;
   bool get canTime=>mode==GameMode.quick&&!timeUsed&&!timedOut&&!mustEnd;
   bool get canLife=>mode==GameMode.survival&&!lifeUsed&&lives<3&&!(answered&&index+1==questions.length);
   Set<String> get excluded=>{...retired,...questions.map((q)=>q.factId)};
@@ -168,9 +176,9 @@ class GameSession {
     if(!canLife)return false;
     lives++;lifeUsed=true;return true;
   }
-  RoundResult result(String category,Difficulty difficulty){
+  RoundResult result(String category,Difficulty difficulty,{DateTime? date}){
     final reason=timedOut?'Süre doldu':outOfLives?'Canların bitti':wrongMillionaire?'Yanlış cevap — yarışma sona erdi':'Yarışma tamamlandı';
-    return RoundResult(category,difficulty,questions.take(answers.length).toList(),List.of(answers),mode:mode,endReason:reason);
+    return RoundResult(category,difficulty,questions.take(answers.length).toList(),List.of(answers),mode:mode,endReason:reason,date:date);
   }
 }
 class RoundResult {
@@ -185,8 +193,8 @@ class RoundResult {
       {DateTime? date,this.mode=GameMode.classic,this.endReason='Yarışma tamamlandı'}) : date = date ?? DateTime.now();
   int get correct => List.generate(questions.length, (i) => answers[i] == questions[i].answer).where((v) => v).length;
   int get total => questions.length;
-  int get xp => total==0?0:10 + correct * 10;
-  int get coins => total==0?0:5 + correct * 3;
+  int get xp => total==0?0:10 + correct * 10+(mode==GameMode.daily&&total==10?50:0);
+  int get coins => total==0?0:5 + correct * 3+(mode==GameMode.daily&&total==10?25:0);
 }
 class PlayerData {
   final int xp, coins, games, correct, answered, best;
@@ -194,20 +202,44 @@ class PlayerData {
   final Map<String, List<int>> categoryStats;
   final Map<String,int> modeBests;
   final String lastGift;
+  final ArenaProgress progress;
   const PlayerData({this.xp = 0, this.coins = 0, this.games = 0, this.correct = 0,
     this.answered = 0, this.best = 0, this.dark = true, this.categoryStats = const {},
-    this.lastGift = '', this.modeBests=const {}});
+    this.lastGift = '', this.modeBests=const {},this.progress=const ArenaProgress()});
   int modeBest(GameMode mode)=>modeBests[mode.name]??(mode==GameMode.classic?best:0);
   int get level => xp ~/ 200 + 1;
   int get levelXp => xp % 200;
   int get accuracy => answered == 0 ? 0 : (correct * 100 / answered).round();
   PlayerData copyWith({int? xp, int? coins, int? games, int? correct, int? answered, int? best,
-    bool? dark, Map<String,List<int>>? categoryStats, String? lastGift,Map<String,int>? modeBests}) => PlayerData(
+    bool? dark, Map<String,List<int>>? categoryStats, String? lastGift,Map<String,int>? modeBests,ArenaProgress? progress}) => PlayerData(
       xp: xp ?? this.xp, coins: coins ?? this.coins, games: games ?? this.games,
       correct: correct ?? this.correct, answered: answered ?? this.answered, best: best ?? this.best,
       dark: dark ?? this.dark, categoryStats: categoryStats ?? this.categoryStats,
-      lastGift: lastGift ?? this.lastGift,modeBests:modeBests??this.modeBests);
+      lastGift: lastGift ?? this.lastGift,modeBests:modeBests??this.modeBests,progress:progress??this.progress);
+  PlayerData touch(DateTime when)=>copyWith(progress:progress.roll(when));
+  PlayerData claimTask(TaskSpec task,DateTime now){
+    final p=progress.roll(now).claim(task);
+    return copyWith(progress:p,xp:xp+task.xp,coins:coins+task.coins);
+  }
+  PlayerData claimGift(DateTime now){
+    final p=progress.roll(now);
+    return copyWith(progress:p.claimGift(now),coins:coins+p.nextGift,lastGift:dayKey(now));
+  }
+  PlayerData giftBonus(DateTime now){
+    final p=progress.roll(now);
+    return copyWith(progress:p.claimGiftBonus(now),coins:coins+p.n('lastGiftValue'));
+  }
+  PlayerData spinWheel(DateTime now,int prize,{required bool bonus}){
+    if(!wheelRewards.contains(prize))throw ArgumentError('Geçersiz çark ödülü');
+    return copyWith(progress:progress.roll(now).spin(now,bonus:bonus),coins:coins+prize);
+  }
+  PlayerData buyShield(DateTime now){
+    if(coins<100)throw StateError('100 jeton gerekli.');
+    return copyWith(progress:progress.roll(now).buyShield(),coins:coins-100);
+  }
   PlayerData record(RoundResult result) {
+    final daily=result.mode==GameMode.daily&&result.total==10;
+    if(result.mode==GameMode.daily&&(!daily||!progress.canArena(result.date)))return this;
     final stats = categoryStats.map((k,v) => MapEntry(k,List<int>.of(v)));
     for (var i=0;i<result.questions.length;i++) {
       final q = result.questions[i];
@@ -219,18 +251,47 @@ class PlayerData {
     records[result.mode.name]=max(modeBest(result.mode),result.correct);
     return copyWith(xp: xp + result.xp, coins: coins + result.coins, games: games + 1,
       correct: correct + result.correct, answered: answered + result.total,
-      best:result.mode==GameMode.classic?max(best,result.correct):best,categoryStats:stats,modeBests:records);
+      best:result.mode==GameMode.classic?max(best,result.correct):best,categoryStats:stats,modeBests:records,progress:progress.record(result.correct,result.date,arena:daily,played:result.total>0));
   }
   Map<String,dynamic> toJson() => {'xp':xp,'coins':coins,'games':games,'correct':correct,
-    'answered':answered,'best':best,'dark':dark,'categoryStats':categoryStats,'lastGift':lastGift,'modeBests':modeBests};
+    'answered':answered,'best':best,'dark':dark,'categoryStats':categoryStats,'lastGift':lastGift,'modeBests':modeBests,'progress':progress.toJson()};
   factory PlayerData.fromJson(Map<String,dynamic> j) => PlayerData(
     xp: j['xp'] as int? ?? 0, coins: j['coins'] as int? ?? 0,
     games:j['games'] as int? ?? 0, correct:j['correct'] as int? ?? 0,
     answered:j['answered'] as int? ?? 0, best:j['best'] as int? ?? 0,
     dark:j['dark'] as bool? ?? true, lastGift:j['lastGift'] as String? ?? '',
     modeBests: Map<String,int>.from(j['modeBests'] as Map? ?? {}),
+    progress:ArenaProgress.fromJson(Map<String,dynamic>.from(j['progress'] as Map? ?? {})),
     categoryStats: (j['categoryStats'] as Map? ?? {}).map((k,v) => MapEntry(k as String,List<int>.from(v as List))),
   );
+}
+class BackupCodec {
+  static String encode(PlayerData p)=>const JsonEncoder.withIndent('  ').convert({
+    'app':'BilgiArena','schema':1,'createdAt':DateTime.now().toIso8601String(),'player':p.toJson()
+  });
+  static PlayerData decode(String source){
+    if(source.length>1024*1024)throw const FormatException('Yedek dosyası çok büyük.');
+    final root=jsonDecode(source);
+    if(root is! Map||root['app']!='BilgiArena'||root['schema']!=1||root['player'] is! Map){
+      throw const FormatException('Geçerli bir BilgiArena JSON yedeği değil.');
+    }
+    final raw=Map<String,dynamic>.from(root['player'] as Map);
+    for(final key in ['xp','coins','games','correct','answered','best']){
+      if(raw[key] is! int)throw const FormatException('Eksik veya hatalı yedek alanı.');
+    }
+    if(raw['dark'] is! bool)throw const FormatException('Tema kaydı eksik.');
+    final p=PlayerData.fromJson(raw);
+    bool valid(int x)=>x>=0&&x<=2000000000;
+    if(![p.xp,p.coins,p.games,p.correct,p.answered,p.best].every(valid)||p.correct>p.answered||p.best>10||
+      p.categoryStats.values.any((v)=>v.length!=2||!v.every(valid)||v[0]>v[1])||
+      p.modeBests.entries.any((e)=>!GameMode.values.any((m)=>m.name==e.key)||!valid(e.value)||e.value>100)||
+      !p.progress.values.values.every(valid)||p.progress.n('shield')>1||
+      p.progress.n('lastGiftValue')>120||
+      p.progress.dates.values.any((v)=>!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(v)||DateTime.tryParse(v)==null)){
+      throw const FormatException('Yedek verisi doğrulanamadı.');
+    }
+    return p;
+  }
 }
 class PlayerStore {
   final SharedPreferences prefs;

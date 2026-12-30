@@ -42,3 +42,10 @@ icon.write_text('''<?xml version="1.0" encoding="utf-8"?>
 gradle = next((p for p in [root_dir/'android/app/build.gradle.kts',root_dir/'android/app/build.gradle'] if p.is_file()),None)
 assert gradle is not None and 'com.bilgiarena.app' in gradle.read_text(), 'Expected Android package ID not found.'
 print('Android: applicationId=com.bilgiarena.app; test AdMob app ID configured.')
+
+# Android Storage Access Framework: no broad storage permission is required.
+from shutil import copyfile
+activity = manifest.parent / 'kotlin/com/bilgiarena/app/MainActivity.kt'
+activity.parent.mkdir(parents=True, exist_ok=True)
+copyfile(root_dir / 'scripts/MainActivity.kt', activity)
+print('Android JSON backup document picker configured.')

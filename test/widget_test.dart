@@ -21,6 +21,11 @@ void main() {
     await tester.pumpWidget(ArenaApp(bank: bank, store: store, ads: ArenaAds(enabled: false)));
     await tester.pumpAndSettle();
     expect(find.text('Hemen yarış'), findsOneWidget);
+    await tester.tap(find.text('Ödüller').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Görevler'));
+    await tester.pumpAndSettle();
+    expect(find.text('Günlük görevler'), findsOneWidget);
     await tester.tap(find.text('İstatistik'));
     await tester.pumpAndSettle();
     expect(find.text('İstatistikler'), findsOneWidget);

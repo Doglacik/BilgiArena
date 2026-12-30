@@ -1,9 +1,14 @@
 import 'dart:async';
+import 'dart:math';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'ads.dart';
 import 'game.dart';
+import 'progress.dart';
+
+part 'rewards_ui.dart';
 
 const ink = Color(0xff111428);
 const panel = Color(0xff20243e);
@@ -79,7 +84,13 @@ class _ArenaAppState extends State<ArenaApp> {
   late PlayerData player;
   @override void initState(){
     super.initState();
-    try {player=widget.store.read();}
+    try {
+      final saved=widget.store.read();
+      player=saved.touch(DateTime.now());
+      if(!identical(saved.progress,player.progress)){
+        unawaited(widget.store.save(player).catchError((Object e){debugPrint('Giriş serisi kaydedilemedi: $e');}));
+      }
+    }
     catch(e) {player=const PlayerData(); debugPrint('Kayıt okunamadı: $e');}
     unawaited(widget.ads.start());
   }
@@ -106,16 +117,39 @@ class ArenaHome extends StatefulWidget {
   const ArenaHome({super.key,required this.bank,required this.ads,required this.player,required this.update});
   @override State<ArenaHome> createState()=>_ArenaHomeState();
 }
-class _ArenaHomeState extends State<ArenaHome> {
+class _ArenaHomeState extends State<ArenaHome> with WidgetsBindingObserver {
   int tab=0;
   bool busy=false, settingsBusy=false;
   PlayerData get player=>widget.player;
+  Timer? dayTimer;
+  @override void initState(){
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if(widget.ads.active)dayTimer=Timer.periodic(const Duration(seconds:30),(_)=>unawaited(refreshDate()));
+  }
+  @override void didChangeAppLifecycleState(AppLifecycleState state){
+    if(state==AppLifecycleState.resumed)unawaited(refreshDate());
+  }
+  @override void dispose(){
+    dayTimer?.cancel();WidgetsBinding.instance.removeObserver(this);super.dispose();
+  }
+  Future<void> refreshDate() async{
+    if(!mounted||busy||settingsBusy)return;
+    final next=player.touch(DateTime.now());
+    if(identical(next.progress,player.progress))return;
+    setState(()=>settingsBusy=true);
+    try{await widget.update(next);}catch(e){debugPrint('Gün bilgisi kaydedilemedi: $e');}
+    finally{if(mounted)setState(()=>settingsBusy=false);}
+  }
   void message(String text){if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(text)));}
   void startMode(GameMode mode) => unawaited(startRound(allCategory,mode:mode));
   Future<void> startRound(Category category,{GameMode mode=GameMode.classic}) async {
     if(busy||settingsBusy) return;
     setState(()=>busy=true);
     try {
+      if(mode==GameMode.daily&&!player.progress.canArena(DateTime.now())){
+        message('Bugünkü Arena tamamlandı. Yarın tekrar gel!');return;
+      }
       Difficulty? chosen=Difficulty.mixed;
       if(mode==GameMode.classic){
         chosen=await showModalBottomSheet<Difficulty>(context:context,isScrollControlled:true,
@@ -127,13 +161,15 @@ class _ArenaHomeState extends State<ArenaHome> {
       }
       if(!mounted||chosen==null)return;
       final difficulty=chosen;
-      final questions=widget.bank.modeRound(mode,category.id,difficulty);
+      final startedAt=DateTime.now();
+      if(mode==GameMode.daily&&!player.progress.canArena(startedAt)){message('Bugünkü Arena tamamlandı.');return;}
+      final questions=widget.bank.modeRound(mode,category.id,difficulty,date:startedAt);
       widget.ads.loadRewarded();
       final result=await Navigator.of(context).push<RoundResult>(MaterialPageRoute(
         builder:(_)=>QuizPage(category:category,difficulty:difficulty,questions:questions,
-          mode:mode,bank:widget.bank,ads:widget.ads)));
+          mode:mode,bank:widget.bank,ads:widget.ads,startedAt:startedAt)));
       if(!mounted||result==null)return;
-      var updated=player.record(result);
+      var updated=player.record(result).touch(DateTime.now());
       await widget.update(updated);
       if(!mounted)return;
       widget.ads.loadRewarded();
@@ -155,21 +191,92 @@ class _ArenaHomeState extends State<ArenaHome> {
     catch(_){message('Tema kaydedilemedi.');}
     finally{if(mounted)setState(()=>settingsBusy=false);}
   }
+  Future<void> rewardAction(PlayerData Function(PlayerData,DateTime) action,String text,{bool ad=false,
+    bool Function(PlayerData,DateTime)? eligible}) async{
+    if(settingsBusy||busy)return;
+    final now=DateTime.now(),snapshot=player;
+    if(eligible!=null&&!eligible(snapshot,now)){message('Bu ödül şu anda alınamıyor.');return;}
+    setState(()=>settingsBusy=true);
+    try{
+      if(ad&&!await widget.ads.showRewarded()){
+        message('Reklam hazır değil veya tamamlanmadı. Tekrar dene.');return;
+      }
+      if(!mounted)return;
+      await widget.update(action(snapshot,now).touch(DateTime.now()));
+      message(text);
+    }catch(e){message('Ödül alınamadı. Lütfen tekrar dene.');debugPrint('$e');}
+    finally{if(mounted)setState(()=>settingsBusy=false);}
+  }
+  Future<int?> spinWheel(bool bonus) async{
+    if(settingsBusy||busy)return null;
+    final now=DateTime.now(),snapshot=player;
+    final p=snapshot.progress.roll(now);
+    if(bonus?!p.canBonusWheel(now):!p.canFreeWheel(now))return null;
+    setState(()=>settingsBusy=true);
+    try{
+      if(bonus&&!await widget.ads.showRewarded()){
+        message('Reklam hazır değil veya tamamlanmadı. Tekrar dene.');return null;
+      }
+      if(!mounted)return null;
+      final prize=wheelRewards[Random().nextInt(wheelRewards.length)];
+      await widget.update(snapshot.spinWheel(now,prize,bonus:bonus).touch(DateTime.now()));
+      return prize;
+    }catch(e){message('Çark ödülü kaydedilemedi.');debugPrint('$e');return null;}
+    finally{if(mounted)setState(()=>settingsBusy=false);}
+  }
+  static const backupChannel=MethodChannel('com.bilgiarena.app/backup');
+  Future<void> exportBackup() async{
+    if(busy||settingsBusy)return;
+    setState(()=>settingsBusy=true);
+    try{
+      final saved=await backupChannel.invokeMethod<bool>('exportBackup',{
+        'name':'BilgiArena-${dayKey(DateTime.now())}-yedek.json','json':BackupCodec.encode(player)});
+      if(saved==true)message('JSON yedeği başarıyla kaydedildi.');
+    }catch(e){message('Yedek oluşturulamadı.');debugPrint('$e');}
+    finally{if(mounted)setState(()=>settingsBusy=false);}
+  }
+  Future<void> importBackup() async{
+    if(busy||settingsBusy)return;
+    setState(()=>settingsBusy=true);
+    try{
+      final raw=await backupChannel.invokeMethod<String>('pickBackup');
+      if(raw==null||!mounted)return;
+      final restored=BackupCodec.decode(raw);
+      final confirmed=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
+        title:const Text('Yedek geri yüklensin mi?'),
+        content:Text('Yedekte ${restored.games} yarışma, ${restored.xp} XP ve ${restored.coins} jeton var. Mevcut kayıtların tamamı bu yedekle değiştirilecek.'),
+        actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Vazgeç')),
+          FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Geri yükle'))]));
+      if(confirmed!=true||!mounted)return;
+      await widget.update(restored.touch(DateTime.now()));
+      message('Yedek başarıyla geri yüklendi.');
+    }catch(e){message('Geçersiz veya okunamayan BilgiArena yedeği. Kayıtların değiştirilmedi.');debugPrint('$e');}
+    finally{if(mounted)setState(()=>settingsBusy=false);}
+  }
   @override Widget build(BuildContext context){
+    final enabled=!settingsBusy&&!busy;
     final screens=<Widget>[
-      HomeContent(player:player,onStart:startRound,onMode:startMode,onAll:()=>setState(()=>tab=1)),
+      HomeContent(player:player,onStart:startRound,onMode:startMode,onAll:()=>setState(()=>tab=1),onRewards:()=>setState(()=>tab=2)),
       CategoriesContent(onStart:startRound,onMode:startMode),
+      RewardsContent(player:player,enabled:enabled,adsActive:widget.ads.active,
+        onDaily:()=>startMode(GameMode.daily),
+        onGift:()=>rewardAction((p,t)=>p.claimGift(t),'Günlük hediye alındı.'),
+        onGiftBonus:()=>rewardAction((p,t)=>p.giftBonus(t),'Ekstra hediye jetonları eklendi.',ad:true,eligible:(p,t)=>p.progress.canGiftBonus(t)),
+        onTask:(task)=>rewardAction((p,t)=>p.claimTask(task,t),'Görev ödülü alındı.'),
+        onShield:()=>rewardAction((p,t)=>p.buyShield(t),'Seri koruma etkinleştirildi.'),
+        onSpin:spinWheel),
       StatsContent(player:player),
-      ProfileContent(player:player,onTheme:changeTheme,enabled:!settingsBusy&&!busy),
+      ProfileContent(player:player,onTheme:changeTheme,enabled:enabled,onExport:exportBackup,onImport:importBackup),
     ];
     return Scaffold(
       body:SafeArea(bottom:false,child:IndexedStack(index:tab,children:screens)),
       bottomNavigationBar:SafeArea(top:false,child:Column(mainAxisSize:MainAxisSize.min,children:[
         ArenaBanner(ads:widget.ads),
-        NavigationBar(selectedIndex:tab,onDestinationSelected:(index){if(!busy)setState(()=>tab=index);},
+        NavigationBar(selectedIndex:tab,onDestinationSelected:(index){if(!busy&&!settingsBusy){setState(()=>tab=index);unawaited(refreshDate());}},
           destinations:const [
             NavigationDestination(icon:Icon(Icons.home_outlined),selectedIcon:Icon(Icons.home_rounded),label:'Ana Sayfa'),
             NavigationDestination(icon:Icon(Icons.grid_view_outlined),selectedIcon:Icon(Icons.grid_view_rounded),label:'Yarış'),
+            NavigationDestination(icon:Icon(Icons.card_giftcard_outlined),selectedIcon:Icon(Icons.card_giftcard_rounded),label:'Ödüller'),
             NavigationDestination(icon:Icon(Icons.bar_chart_outlined),selectedIcon:Icon(Icons.bar_chart_rounded),label:'İstatistik'),
             NavigationDestination(icon:Icon(Icons.person_outline_rounded),selectedIcon:Icon(Icons.person_rounded),label:'Profil'),
           ])
@@ -216,7 +323,7 @@ class Wallet extends StatelessWidget {
     child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.monetization_on_rounded,color:gold,size:20),
       const SizedBox(width:5),Flexible(child:Text(groupNumber(coins),overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w800)))]));
 }
-String rankName(int level)=>level<5?'Bilgi Çaylağı':level<10?'Bilgi Avcısı':level<20?'Arena Uzmanı':'Arena Ustası';
+String rankName(int level)=>level<5?'Bilgi Çaylağı':level<10?'Bilgi Avcısı':level<15?'Arena Uzmanı':level<20?'Arena Ustası':level<30?'Bilgi Şövalyesi':level<40?'Arena Şampiyonu':level<50?'Bilgi Efsanesi':'Arena Hükümdarı';
 class LevelTile extends StatelessWidget {
   final PlayerData player;
   const LevelTile(this.player,{super.key});
@@ -239,7 +346,8 @@ class HomeContent extends StatelessWidget {
   final ValueChanged<Category> onStart;
   final VoidCallback onAll;
   final ValueChanged<GameMode> onMode;
-  const HomeContent({super.key,required this.player,required this.onStart,required this.onMode,required this.onAll});
+  final VoidCallback onRewards;
+  const HomeContent({super.key,required this.player,required this.onStart,required this.onMode,required this.onAll,required this.onRewards});
   @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.fromLTRB(20,18,20,20),children:[
     Row(children:[
       Container(height:44,width:44,decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xffad83ff),Color(0xff5f35c6)]),
@@ -268,6 +376,15 @@ class HomeContent extends StatelessWidget {
           style:FilledButton.styleFrom(backgroundColor:gold,foregroundColor:ink),
           icon:const Icon(Icons.play_arrow_rounded),label:const Text('Hemen yarış'))),
       ])),
+    const SizedBox(height:14),
+    DailyArenaTile(player:player,onPlay:()=>onMode(GameMode.daily)),
+    const SizedBox(height:11),Tile(onTap:onRewards,child:Row(children:[
+      const Icon(Icons.local_fire_department_rounded,color:Colors.orange,size:28),const SizedBox(width:10),
+      Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text('${player.progress.streak} günlük seri',style:const TextStyle(fontWeight:FontWeight.w800,fontSize:15)),
+        Text('Görevler, hediyeler ve rozetler',style:TextStyle(color:Theme.of(context).colorScheme.onSurfaceVariant,fontSize:12))
+      ])),const Icon(Icons.chevron_right_rounded)
+    ])),
     const SizedBox(height:19),const SectionTitle('Oyun modları'),const SizedBox(height:10),ModeGrid(onMode:onMode),
     const SizedBox(height:19),SectionTitle('Kategoriler',action:'Tümü',onTap:onAll),
     const SizedBox(height:7),
@@ -371,7 +488,8 @@ class ProfileContent extends StatelessWidget {
   final PlayerData player;
   final ValueChanged<bool> onTheme;
   final bool enabled;
-  const ProfileContent({super.key,required this.player,required this.onTheme,required this.enabled});
+  final VoidCallback onExport,onImport;
+  const ProfileContent({super.key,required this.player,required this.onTheme,required this.enabled,required this.onExport,required this.onImport});
   @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.all(20),children:[
     const PageHeading('Profil','Arena yolculuğun'),const SizedBox(height:17),
     Tile(child:Column(children:[
@@ -386,7 +504,13 @@ class ProfileContent extends StatelessWidget {
       const Divider(height:1),
       const ListTile(leading:Icon(Icons.smartphone_rounded),title:Text('Yerel kayıt'),subtitle:Text('İlerleme bu cihazda saklanır. Uygulamayı kaldırmak verileri silebilir.')),
       const Divider(height:1),
-      const ListTile(leading:Icon(Icons.info_outline),title:Text('BilgiArena 1.0.1'),subtitle:Text('Test sürümü • Google AdMob test reklamları')),
+      ListTile(leading:const Icon(Icons.save_alt_rounded),title:const Text('JSON yedek oluştur'),
+        subtitle:const Text('İlerlemeyi bir dosyaya kaydet'),enabled:enabled,onTap:enabled?onExport:null),
+      const Divider(height:1),
+      ListTile(leading:const Icon(Icons.restore_rounded),title:const Text('Yedeği geri yükle'),
+        subtitle:const Text('BilgiArena JSON dosyası seç'),enabled:enabled,onTap:enabled?onImport:null),
+      const Divider(height:1),
+      const ListTile(leading:Icon(Icons.info_outline),title:Text('BilgiArena 1.0.2'),subtitle:Text('Test sürümü • Google AdMob test reklamları')),
     ]))
   ]);
 }
@@ -421,6 +545,7 @@ IconData modeIcon(GameMode mode)=>switch(mode){
   GameMode.survival=>Icons.favorite_rounded,
   GameMode.millionaire=>Icons.emoji_events_rounded,
   GameMode.trueFalse=>Icons.rule_rounded,
+  GameMode.daily=>Icons.calendar_today_rounded,
 };
 Color modeColor(GameMode mode)=>switch(mode){
   GameMode.classic=>violet,
@@ -428,6 +553,7 @@ Color modeColor(GameMode mode)=>switch(mode){
   GameMode.survival=>const Color(0xffed7189),
   GameMode.millionaire=>const Color(0xffb18bff),
   GameMode.trueFalse=>mint,
+  GameMode.daily=>gold,
 };
 class ModeGrid extends StatelessWidget{
   final ValueChanged<GameMode> onMode;
@@ -435,7 +561,7 @@ class ModeGrid extends StatelessWidget{
   @override Widget build(BuildContext context)=>LayoutBuilder(builder:(context,bounds){
     final width=(bounds.maxWidth-11)/2;
     return Wrap(spacing:11,runSpacing:11,children:[
-      for(final mode in GameMode.values.where((m)=>m!=GameMode.classic))
+      for(final mode in GameMode.values.where((m)=>m!=GameMode.classic&&m!=GameMode.daily))
         SizedBox(width:width,child:Tile(onTap:()=>onMode(mode),padding:const EdgeInsets.all(13),
           child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Container(width:40,height:40,decoration:BoxDecoration(color:modeColor(mode).withValues(alpha:.17),borderRadius:BorderRadius.circular(12)),
@@ -444,7 +570,7 @@ class ModeGrid extends StatelessWidget{
             const SizedBox(height:4),Text(switch(mode){
               GameMode.quick=>'60 saniye',GameMode.survival=>'3 can',
               GameMode.millionaire=>'15 soru',GameMode.trueFalse=>'10 soru',
-              GameMode.classic=>'10 soru',
+              GameMode.classic=>'10 soru',GameMode.daily=>'10 soru',
             },style:TextStyle(fontSize:12,color:Theme.of(context).colorScheme.onSurfaceVariant))
           ]))),
     ]);
@@ -464,8 +590,9 @@ class ModeIntro extends StatelessWidget{
         GameMode.millionaire=>'5 kolay, 5 orta ve 5 zor soruyla zirveye ilerle. İlk yanlışta yarışma biter.',
         GameMode.trueFalse=>'Soruda verilen önerilen cevabın doğru mu, yanlış mı olduğuna karar ver.',
         GameMode.classic=>'10 soru çöz, XP ve jeton kazan.',
+        GameMode.daily=>'Bugüne özel 10 soru. Tamamla, normal ödüle ek 50 XP ve 25 jeton kazan. Günde bir tamamlanma hakkı; joker yok.',
       }),
-      const SizedBox(height:10),Text('Karışık kategoriler • Jokerler isteğe bağlı test reklamıyla açılır.',
+      const SizedBox(height:10),Text(mode==GameMode.daily?'Karışık kategoriler • Her gün yenilenir.':'Karışık kategoriler • Jokerler isteğe bağlı test reklamıyla açılır.',
         style:TextStyle(fontSize:12,color:Theme.of(context).colorScheme.onSurfaceVariant)),
       const SizedBox(height:19),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:()=>Navigator.pop(context,true),
         icon:const Icon(Icons.play_arrow_rounded),label:const Text('Yarışmayı başlat'))),
@@ -478,8 +605,9 @@ class QuizPage extends StatefulWidget {
   final GameMode mode;
   final QuestionBank bank;
   final ArenaAds ads;
+  final DateTime startedAt;
   const QuizPage({super.key,required this.category,required this.difficulty,required this.questions,
-    required this.mode,required this.bank,required this.ads});
+    required this.mode,required this.bank,required this.ads,required this.startedAt});
   @override State<QuizPage> createState()=>_QuizPageState();
 }
 class _QuizPageState extends State<QuizPage> with WidgetsBindingObserver {
@@ -522,7 +650,7 @@ class _QuizPageState extends State<QuizPage> with WidgetsBindingObserver {
   void finish(){
     if(complete||!mounted)return;
     complete=true;timer?.cancel();
-    Navigator.pop(context,session.result(widget.category.id,widget.difficulty));
+    Navigator.pop(context,session.result(widget.category.id,widget.difficulty,date:widget.startedAt));
   }
   void next(){
     if(!session.answered||complete||adBusy)return;
@@ -584,7 +712,7 @@ class _QuizPageState extends State<QuizPage> with WidgetsBindingObserver {
             value:widget.mode==GameMode.quick?session.seconds/(session.timeUsed?75:60):questionNumber/session.questions.length,minHeight:7,color:violet,backgroundColor:violet.withValues(alpha:.2))),
         ])),
         Expanded(child:ListView(controller:scroll,padding:const EdgeInsets.fromLTRB(20,4,20,14),children:[
-          if(widget.ads.active)...[
+          if(widget.ads.active&&widget.mode!=GameMode.daily)...[
             Row(children:[
               Icon(Icons.smart_display_outlined,size:17,color:scheme.onSurfaceVariant),const SizedBox(width:6),
               Expanded(child:Text(adBusy?'Reklam bekleniyor…':'Jokerler • Her biri 1 kez, ödüllü reklam ile',style:TextStyle(fontSize:11,color:scheme.onSurfaceVariant))),

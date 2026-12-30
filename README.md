@@ -1,46 +1,36 @@
-# BilgiArena – 1.0.1 (test)
-Android / Flutter • Paket: `com.bilgiarena.app` • Sürüm: `1.0.1+2`
+# BilgiArena – 1.0.2 (test)
+Android / Flutter • Paket: `com.bilgiarena.app` • Sürüm: `1.0.2+3`
 
-## 1.0.1 yenilikleri
-- **Klasik:** 10 soru, 12 kategori, kolay/orta/zor/karışık.
-- **Hızlı Yarışma:** 60 saniye, en çok 60 benzersiz bilgi; isteğe bağlı ödüllü reklamla bir kez +15 saniye. Süre, aktif oyun ekranında işler; reklam ve çıkış onayında durur.
-- **Hayatta Kal:** 3 can, yanlış cevapta bir can azalır, en çok 100 soru. Bir defa ödüllü reklamla +1 can; sıfır canda da kullanılabilir.
-- **Milyoner:** 5 kolay + 5 orta + 5 zor soru; ilk yanlış cevapta sonlanır.
-- **Doğru/Yanlış:** 10 iki seçenekli soru; sunulan örnek cevabın doğru olup olmadığı belirlenir.
-- %50 jokeri (iki yanlış seçeneği kaldırır), soru değiştirme jokeri. Her joker sadece bir defa ve reklam ödülü kazanıldıktan sonra kullanılır. Doğru/Yanlış'ta %50 yoktur. Soru değiştirmede aynı zorlukta kullanılmamış bilgi yoksa aynı kategoride başka zorluk seçilebilir; Milyoner'de seviye korunur.
-- Mod bazlı rekorlar; mevcut XP, jeton, klasik rekor, tema, kategori performansı, oyun sayısı korunur.
-- Banner alt menünün hemen üstünde; her 3 tamamlanmış tur sonrası hazırsa geçiş reklamı; sonuç ekranı ödüllü jeton artırma. Sadece Google test kimlikleri.
-- 600 soruluk önceki yerel soru bankası korunur (360 farklı temel bilgi; bazı bilgiler iki yönlü sorulur). Oyunlar çevrimdışı çalışır, reklamlar bağlantı gerektirir.
+## 1.0.2 yenilikleri
+- Günlük Arena: yerel tarihe bağlı 10 benzersiz bilgi, bir günde yalnızca bir tamamlanma, +50 XP ve +25 jeton ek ödül; adil günlük yarışma için joker kapalı.
+- Üç günlük ve üç haftalık görev; ilerleme ve tek seferlik ödül toplama. Haftalar pazartesi başlar.
+- 30 başarı rozeti: oyun, doğru cevaplar, seviyeler, mod rekorları, seri, günlük yarışma, çark ve görevler.
+- 7 günlük hediye takvimi: her gün bir hediye, yedinci hediyeden sonra yeni döngü; ödüllü reklamla günün hediyesini ikiye katlama.
+- Görsel Arena ödül çarkı: günde bir ücretsiz çevirme, ardından bir isteğe bağlı ödüllü reklam hakkı. Kazançlar sadece uygulama içi jetondur.
+- Günlük giriş serisi, en uzun seri, 100 jetonla tek günlük kaçırmayı karşılayan seri koruma.
+- Geliştirilmiş seviye unvanları; önceki XP eşiği değişmez.
+- Android sistem dosya seçicisinden JSON yedek oluşturma ve onayla geri yükleme; mevcut XP, jeton, tema, rekor, istatistik, görev, rozet, hediye ve çark durumunu içerir. Rozetler kayıtlı ilerlemeden tekrar hesaplanır.
+- Önceki beş oyun modu, 600 soru, banner konumu ve test reklamları korunur.
 
-## Mevcut GitHub deposunu güncelleme
-1. ZIP'i çıkar. İçeriği mevcut BilgiArena deposunun köküne yükle; klasörleri ve dosyaları aynı adlarla güncelle. ZIP'in kendisini yükleme.
-2. Gizli `.github/workflows/android.yml` dosyası yükleme ekranında atlanıyorsa, GitHub'da mevcut workflow dosyasını açıp ZIP'teki yeni dosyanın içeriğini yapıştır.
-3. Commit: `BilgiArena v1.0.1 - New game modes and jokers`.
-4. Actions -> BilgiArena test APK -> başarılı son çalışmanın Artifacts bölümünden `BilgiArena-v1.0.1-test` dosyasını indir. Zip'teki test APK'yı çıkar.
-5. Eski uygulamayı kaldırmadan yükseltmeyi dene.
+## GitHub güncelleme
+1. ZIP'i çıkar, tüm içeriği mevcut BilgiArena GitHub deposunun köküne yükle.
+2. GitHub dosya yüklemesi gizli klasörü atlayabilir: `.github/workflows/android.yml` dosyasını ZIP'teki yeni içerikle güncelle.
+3. Commit: `BilgiArena v1.0.2 - Daily rewards and JSON backup`.
+4. Actions -> BilgiArena test APK -> başarılı son çalışmada `BilgiArena-v1.0.2-test` Artifact'ını indir.
+5. Yeni APK'yı eskisini kaldırmadan yüklemeyi dene. 1.0.1'deki debug key cache anahtarı aynen tutuldu; önbellek silinmişse imza uyuşmazlığı olabilir. Eski uygulamayı hemen kaldırma.
 
-**Debug imzası uyarısı:** Aynı paket adı ve kayıt anahtarı korunmuştur. Ancak 1.0.0 GitHub çalışmasındaki geçici debug imza anahtarı elde değilse Android güncellemeyi reddedebilir. Bu durumda eski uygulamayı VERİLERİNİ KORUMAK İSTİYORSAN kaldırma; hata ekranını paylaş. Yeni workflow gelecekteki debug derlemeleri için anahtarı cache'lemeyi dener (cache silinebilir). Yayın için kalıcı özel imza anahtarı gerekir.
+## JSON yedekleme
+Profil > JSON yedek oluştur. Android dosya seçicisinden İndirilenler veya başka bir klasör seçip JSON dosyasını kaydet. Uygulamayı kaldırmadan önce yedeği telefonun uygulama dışı bir klasöründe sakla. Profil > Yedeği geri yükle, JSON dosyasını seç ve gösterilen verileri kontrol ettikten sonra onayla. Geçersiz dosya geri yüklenmez; onay verilmeden mevcut veriler değişmez. Bu özellik 1.0.2'den itibaren kullanılabilir; 1.0.1'de dışa aktarım yoktur.
 
-## Yerel derleme
-Flutter 3.29.3 ve JDK 17:
-```sh
-python3 scripts/validate_questions.py
-bash scripts/bootstrap_android.sh
-flutter pub get
-flutter analyze
-flutter test
-flutter build apk --debug
-```
+## Test
+- [ ] Sürüm 1.0.2, mevcut 1.0.1 verileri korunuyor.
+- [ ] Günlük Arena 10 soru, ek ödül, aynı gün ikinci tamamlanma engeli.
+- [ ] Günlük ve haftalık görev ilerlemesi, görev ödülü ve tekrar engeli.
+- [ ] 30 rozet ve kazanılan rozetler.
+- [ ] Günlük hediye, takvim ve reklam bonusu.
+- [ ] Ücretsiz çark, ödüllü ekstra çark, ödül ve tekrar engeli.
+- [ ] Seri ve seri koruma.
+- [ ] JSON yedek kaydet, geri yükle, geçersiz dosyayı reddet.
+- [ ] Önceki oyun modları ve reklamlar çalışıyor.
 
-## Kontrol
-- [ ] 1.0.0 kayıtları ve tema güncelleme sonrasında korunuyor.
-- [ ] Klasik yarışma, istatistik ve mevcut reklamlar çalışıyor.
-- [ ] Hızlı Yarışma süresi 60 sn, +15 sn reklamı yalnızca bir defa.
-- [ ] Hayatta Kal 3 can, yanlışlar can azaltıyor; ekstra can ve sıfır can sonucu çalışıyor.
-- [ ] Milyoner 15 soru, seviyeler kademeli, ilk yanlışta bitiyor.
-- [ ] Doğru/Yanlış iki seçenek ve doğru puanlama.
-- [ ] %50 doğru seçeneği kaldırmıyor; soru değiştirme yeni bilgi sunuyor.
-- [ ] Reklam erken kapanırsa joker/bonus verilmiyor.
-- [ ] Mod rekorları kapanıp açınca korunuyor.
-
-Soru bankası ve paket yapısı yerel olarak kontrol edilmiştir. Bu ortamda Flutter SDK olmadığından Dart/Flutter testleri ve APK derleme ilk GitHub Actions koşusunda gerçekleştirilecektir. Bu test sürümü üretim AAB'si değildir; gerçek AdMob kimlikleri, gizlilik/izinler ve yayın imzalaması sonraki aşamaya bırakılmıştır.
+Soru bankası ve ZIP yapısı yerel olarak doğrulandı. Flutter SDK ortamda bulunmadığından Dart/Flutter testleri ve Android derlemesi GitHub Actions'ta çalışacaktır. JSON dosya seçicisinin gerçek Android cihazda denenmesi gerekir. Yerel tarih ve yerel veri ile çalışır; sunucu doğrulaması, gerçek para ödülü, çevrimiçi yarışma ve üretim reklamları yoktur.
