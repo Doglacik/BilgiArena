@@ -101,6 +101,6 @@ void main(){
     expect(updated.xp,440);expect(updated.coins,73);expect(updated.games,6);
     expect(updated.correct,38);expect(updated.answered,51);expect(updated.dark,false);
     expect(PlayerData.fromJson(updated.toJson()).toJson(),updated.toJson());
-    expect(PlayerStore.key,'bilgiarena_player_v1');
+    expect(PlayerStore.key,'quizvion_player_v1');
   });
 }

@@ -6,10 +6,10 @@ cd "$(dirname "$0")/.."
 if [[ ! -f android/app/src/main/AndroidManifest.xml ]]; then
   tmp="$(mktemp -d)"
   trap 'rm -rf "$tmp"' EXIT
-  flutter create --platforms=android --org com.bilgiarena --project-name app --no-pub --description 'BilgiArena' "$tmp/app"
-  cp -a "$tmp/app/android" android
-  if [[ ! -f .metadata && -f "$tmp/app/.metadata" ]]; then
-    cp "$tmp/app/.metadata" .metadata
+  flutter create --platforms=android --org com.doglacik --project-name quizvion --no-pub --description 'Quizvion' "$tmp/quizvion"
+  cp -a "$tmp/quizvion/android" android
+  if [[ ! -f .metadata && -f "$tmp/quizvion/.metadata" ]]; then
+    cp "$tmp/quizvion/.metadata" .metadata
   fi
 fi
 python3 scripts/configure_android.py

@@ -88,11 +88,17 @@ void main(){
     p=p.touch(day).claimGift(day).record(result(day,mode:GameMode.daily));
     final backup=BackupCodec.encode(p);
     expect(BackupCodec.decode(backup).toJson(),p.toJson());
+    final legacy=jsonDecode(backup) as Map;
+    expect(legacy['app'],'Quizvion');
+    legacy['app']='BilgiArena';
+    expect(BackupCodec.decode(jsonEncode(legacy)).toJson(),p.toJson());
+    legacy['app']='OtherQuiz';
+    expect(()=>BackupCodec.decode(jsonEncode(legacy)),throwsFormatException);
     expect(()=>BackupCodec.decode('{}'),throwsFormatException);
     final bad=jsonDecode(backup) as Map;
     (bad['player'] as Map)['coins']=-20;
     expect(()=>BackupCodec.decode(jsonEncode(bad)),throwsFormatException);
-    expect(PlayerStore.key,'bilgiarena_player_v1');
+    expect(PlayerStore.key,'quizvion_player_v1');
     expect(arenaBadges(p).length,30);
     expect(arenaBadges(p).where((b)=>b.unlocked).isNotEmpty,true);
   });

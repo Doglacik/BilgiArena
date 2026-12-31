@@ -1,17 +1,17 @@
 part of 'main.dart';
 
-const siteUrl='https://doglacik.github.io/BilgiArena/';
+const siteUrl='https://doglacik.github.io/Quizvion/';
 const privacyUrl='${siteUrl}privacy.html';
 const termsUrl='${siteUrl}terms.html';
-const storeUrl='https://play.google.com/store/apps/details?id=com.bilgiarena.app';
+const storeUrl='https://play.google.com/store/apps/details?id=com.doglacik.quizvion';
 const supportEmail='doglacik@gmail.com';
-const releaseChannel=MethodChannel('com.bilgiarena.app/links');
+const releaseChannel=MethodChannel('com.doglacik.quizvion/links');
 
 class BrandMark extends StatelessWidget {
   final double size;
   const BrandMark({super.key,required this.size});
   @override Widget build(BuildContext context)=>ClipRRect(borderRadius:BorderRadius.circular(size*.23),
-    child:Image.asset('assets/branding/logo.png',width:size,height:size,fit:BoxFit.cover,semanticLabel:'BilgiArena'));
+    child:Image.asset('assets/branding/logo.png',width:size,height:size,fit:BoxFit.cover,semanticLabel:'Quizvion'));
 }
 
 class WelcomePage extends StatelessWidget{
@@ -21,7 +21,7 @@ class WelcomePage extends StatelessWidget{
     body:SafeArea(child:Center(child:SingleChildScrollView(padding:const EdgeInsets.all(24),child:ConstrainedBox(
       constraints:const BoxConstraints(maxWidth:440),child:Column(children:[
         const BrandMark(size:122),const SizedBox(height:22),
-        const Text('BilgiArena',style:TextStyle(fontSize:36,letterSpacing:-1.2,fontWeight:FontWeight.w900)),
+        const Text('Quizvion',style:TextStyle(fontSize:36,letterSpacing:-1.2,fontWeight:FontWeight.w900)),
         const SizedBox(height:8),Text('Bilgini keşfet, kendi rekorunu aş.',textAlign:TextAlign.center,style:TextStyle(fontSize:16,color:Theme.of(context).colorScheme.onSurfaceVariant)),
         const SizedBox(height:23),
         const Tile(child:Column(children:[
@@ -92,13 +92,13 @@ class ReleaseLinks extends StatelessWidget{
     const Divider(height:1),
     ListTile(leading:const Icon(Icons.description_outlined),title:const Text('Kullanım koşulları'),onTap:()=>openLegal(context,false)),
     const Divider(height:1),
-    ListTile(leading:const Icon(Icons.share_outlined),title:const Text('BilgiArena’yı paylaş'),onTap:()=>launchLink(context,'BilgiArena – 2.000 soruyla bilgini test et! $siteUrl',method:'share')),
+    ListTile(leading:const Icon(Icons.share_outlined),title:const Text('Quizvion’u paylaş'),onTap:()=>launchLink(context,'Quizvion – 2.000 soruyla bilgini test et! $siteUrl',method:'share')),
     const Divider(height:1),
-    ListTile(leading:const Icon(Icons.star_outline_rounded),title:const Text('Google Play’de değerlendir'),subtitle:const Text('Uygulama mağazada yayımlandığında'),onTap:()=>launchLink(context,storeUrl)),
+    ListTile(leading:const Icon(Icons.star_outline_rounded),title:const Text('Google Play’de değerlendir'),subtitle:const Text(ArenaAds.live?'Quizvion mağaza sayfası':'Yayın sürümünde etkinleşir'),onTap:ArenaAds.live?()=>launchLink(context,storeUrl):null),
     const Divider(height:1),
     ListTile(leading:const Icon(Icons.public),title:const Text('Web sitesi'),onTap:()=>launchLink(context,siteUrl)),
     const Divider(height:1),
-    ListTile(leading:const Icon(Icons.mail_outline_rounded),title:const Text('Destek'),subtitle:const Text(supportEmail),onTap:()=>launchLink(context,'mailto:$supportEmail?subject=BilgiArena%20destek')),
+    ListTile(leading:const Icon(Icons.mail_outline_rounded),title:const Text('Destek'),subtitle:const Text(supportEmail),onTap:()=>launchLink(context,'mailto:$supportEmail?subject=Quizvion%20destek')),
   ]));
 }
 

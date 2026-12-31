@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   // Preserve the asynchronous asset-loading fix validated in 1.0.0 CI.
-  testWidgets('BilgiArena ana ekran ve menü testi', (tester) async {
+  testWidgets('Quizvion ana ekran ve menü testi', (tester) async {
     late PlayerStore store;
     late QuestionBank bank;
     await tester.runAsync(() async {

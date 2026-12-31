@@ -1,4 +1,4 @@
-package com.bilgiarena.app
+package com.doglacik.quizvion
 
 import android.Manifest
 import android.app.Activity
@@ -20,7 +20,7 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 
 class MainActivity : FlutterActivity() {
-    private val channel = "com.bilgiarena.app/backup"
+    private val channel = "com.doglacik.quizvion/backup"
     private val writeRequest = 8101
     private val readRequest = 8102
     private var pending: MethodChannel.Result? = null
@@ -32,7 +32,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.bilgiarena.app/links")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.doglacik.quizvion/links")
             .setMethodCallHandler { call, result ->
                 try {
                     val value = call.argument<String>("value") ?: ""
@@ -51,7 +51,7 @@ class MainActivity : FlutterActivity() {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, value)
                             }
-                            startActivity(Intent.createChooser(intent, "BilgiArena’yı paylaş"))
+                            startActivity(Intent.createChooser(intent, "Quizvion’u paylaş"))
                             result.success(true)
                         }
                         else -> result.notImplemented()
@@ -59,7 +59,7 @@ class MainActivity : FlutterActivity() {
                 } catch (_: Exception) { result.success(false) }
             }
 
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.bilgiarena.app/reminder")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.doglacik.quizvion/reminder")
             .setMethodCallHandler { call, result ->
                 try {
                     when (call.method) {
@@ -108,7 +108,7 @@ class MainActivity : FlutterActivity() {
                 try {
                     if (call.method == "exportBackup") {
                         val text = call.argument<String>("json")
-                        val name = call.argument<String>("name") ?: "BilgiArena-yedek.json"
+                        val name = call.argument<String>("name") ?: "Quizvion-yedek.json"
                         if (text == null || text.toByteArray(Charsets.UTF_8).size > maxBytes) {
                             result.error("INVALID", "Yedek verisi geçersiz.", null)
                             return@setMethodCallHandler
@@ -194,8 +194,8 @@ class MainActivity : FlutterActivity() {
 
 // Device-local, inexact daily alarm: no exact-alarm permission required.
 object ArenaReminder {
-    private const val CHANNEL = "bilgiarena_daily"
-    private const val ACTION = "com.bilgiarena.app.DAILY_REMINDER"
+    private const val CHANNEL = "quizvion_daily"
+    private const val ACTION = "com.doglacik.quizvion.DAILY_REMINDER"
     fun prefs(context: Context) = context.getSharedPreferences("arena_reminder", Context.MODE_PRIVATE)
     fun allowed(context: Context): Boolean {
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -244,7 +244,7 @@ object ArenaReminder {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, CHANNEL) else Notification.Builder(context)
         val notification = builder.setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(if (test) "BilgiArena test bildirimi" else "Günlük Arena seni bekliyor!")
+            .setContentTitle(if (test) "Quizvion test bildirimi" else "Günlük Arena seni bekliyor!")
             .setContentText(if (test) "Hatırlatma bildirimleri çalışıyor." else "Bugünün yarışmasını çöz, XP ve jeton kazan.")
             .setContentIntent(open).setAutoCancel(true).build()
         manager.notify(if (test) 8107 else 8106, notification)

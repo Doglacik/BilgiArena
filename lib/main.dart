@@ -48,11 +48,11 @@ Future<void> main() async {
   try {
     final prefs=await SharedPreferences.getInstance();
     final bank=await QuestionBank.load();
-    runApp(ArenaApp(bank:bank,store:PlayerStore(prefs),ads:ArenaAds(),welcome:!(prefs.getBool('bilgiarena_welcome_seen_v1')??false)));
+    runApp(ArenaApp(bank:bank,store:PlayerStore(prefs),ads:ArenaAds(),welcome:!(prefs.getBool('quizvion_welcome_seen_v1')??false)));
   } catch(e) {
     runApp(MaterialApp(home:Scaffold(body:SafeArea(child:Center(child:Padding(
       padding:const EdgeInsets.all(28),
-      child:Text('BilgiArena başlatılamadı. Uygulamayı kapatıp yeniden açmayı dene.\n\n$e')))))));
+      child:Text('Quizvion başlatılamadı. Uygulamayı kapatıp yeniden açmayı dene.\n\n$e')))))));
   }
 }
 
@@ -100,7 +100,7 @@ class _ArenaAppState extends State<ArenaApp> {
     if(!welcome)WidgetsBinding.instance.addPostFrameCallback((_){if(mounted)unawaited(widget.ads.start());});
   }
   Future<void> finishWelcome() async{
-    try{await widget.store.prefs.setBool('bilgiarena_welcome_seen_v1',true);}catch(_){}
+    try{await widget.store.prefs.setBool('quizvion_welcome_seen_v1',true);}catch(_){}
     if(!mounted)return;
     setState(()=>welcome=false);
     WidgetsBinding.instance.addPostFrameCallback((_){if(mounted)unawaited(widget.ads.start());});
@@ -111,7 +111,7 @@ class _ArenaAppState extends State<ArenaApp> {
     if(mounted) setState(()=>player=next);
   }
   @override Widget build(BuildContext context)=>MaterialApp(
-    title:'BilgiArena',debugShowCheckedModeBanner:false,
+    title:'Quizvion',debugShowCheckedModeBanner:false,
     locale:const Locale('tr','TR'),supportedLocales:const [Locale('tr','TR')],
     localizationsDelegates:GlobalMaterialLocalizations.delegates,
     theme:arenaTheme(false),darkTheme:arenaTheme(true),themeMode:player.dark?ThemeMode.dark:ThemeMode.light,
@@ -251,13 +251,13 @@ class _ArenaHomeState extends State<ArenaHome> with WidgetsBindingObserver {
     }catch(e){message('Çark ödülü kaydedilemedi.');debugPrint('$e');return null;}
     finally{if(mounted)setState(()=>settingsBusy=false);}
   }
-  static const backupChannel=MethodChannel('com.bilgiarena.app/backup');
+  static const backupChannel=MethodChannel('com.doglacik.quizvion/backup');
   Future<void> exportBackup() async{
     if(busy||settingsBusy)return;
     setState(()=>settingsBusy=true);
     try{
       final saved=await backupChannel.invokeMethod<bool>('exportBackup',{
-        'name':'BilgiArena-${dayKey(DateTime.now())}-yedek.json','json':BackupCodec.encode(player)});
+        'name':'Quizvion-${dayKey(DateTime.now())}-yedek.json','json':BackupCodec.encode(player)});
       if(saved==true)message('JSON yedeği başarıyla kaydedildi.');
     }catch(e){message('Yedek oluşturulamadı.');debugPrint('$e');}
     finally{if(mounted)setState(()=>settingsBusy=false);}
@@ -277,7 +277,7 @@ class _ArenaHomeState extends State<ArenaHome> with WidgetsBindingObserver {
       if(confirmed!=true||!mounted)return;
       await widget.update(restored.touch(DateTime.now()));
       message('Yedek başarıyla geri yüklendi.');
-    }catch(e){message('Geçersiz veya okunamayan BilgiArena yedeği. Kayıtların değiştirilmedi.');debugPrint('$e');}
+    }catch(e){message('Geçersiz veya okunamayan Quizvion yedeği. Kayıtların değiştirilmedi.');debugPrint('$e');}
     finally{if(mounted)setState(()=>settingsBusy=false);}
   }
   @override Widget build(BuildContext context){
@@ -381,7 +381,7 @@ class HomeContent extends StatelessWidget {
       const BrandMark(size:48),
       const SizedBox(width:9),
       Expanded(child:Text.rich(TextSpan(style:TextStyle(fontSize:25,fontWeight:FontWeight.w900,letterSpacing:-1.1,color:Theme.of(context).colorScheme.onSurface),
-        children:[const TextSpan(text:'Bilgi'),TextSpan(text:'Arena',style:TextStyle(color:Theme.of(context).colorScheme.primary))]),maxLines:1,overflow:TextOverflow.ellipsis)),
+        children:[const TextSpan(text:'Quiz'),TextSpan(text:'vion',style:TextStyle(color:Theme.of(context).colorScheme.primary))]),maxLines:1,overflow:TextOverflow.ellipsis)),
       Wallet(player.coins)
     ]),
     const SizedBox(height:21),LevelTile(player),const SizedBox(height:17),
@@ -555,9 +555,9 @@ class ProfileContent extends StatelessWidget {
         subtitle:const Text('İlerlemeyi bir dosyaya kaydet'),enabled:enabled,onTap:enabled?onExport:null),
       const Divider(height:1),
       ListTile(leading:const Icon(Icons.restore_rounded),title:const Text('Yedeği geri yükle'),
-        subtitle:const Text('BilgiArena JSON dosyası seç'),enabled:enabled,onTap:enabled?onImport:null),
+        subtitle:const Text('Quizvion JSON dosyası seç'),enabled:enabled,onTap:enabled?onImport:null),
       const Divider(height:1),
-      const ListTile(leading:Icon(Icons.info_outline),title:Text('BilgiArena 1.0.5'),subtitle:Text(ArenaAds.live?'Yayın sürümü • Google AdMob':'Test sürümü • Google AdMob test reklamları')),
+      const ListTile(leading:Icon(Icons.info_outline),title:Text('Quizvion 1.0.6'),subtitle:Text(ArenaAds.live?'Yayın sürümü • Google AdMob':'Test sürümü • Google AdMob test reklamları')),
     ])),
     const SizedBox(height:20),const SectionTitle('Uygulama ve destek'),const SizedBox(height:9),
     ReleaseLinks(ads:ads),

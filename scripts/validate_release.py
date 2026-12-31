@@ -33,7 +33,7 @@ elif '--bundle' in sys.argv:
                     assert align>=16384,f'16 KB ELF alignment failed: {name}'
     print('64-bit ELF load segment alignment >= 16 KB; Play validation still required.')
 else:
-    expected={'assets/branding/logo.png':(1024,1024),'assets/branding/splash.png':(432,432),'store-assets/BilgiArena-logo-512.png':(512,512),'store-assets/BilgiArena-banner-1024x500.png':(1024,500)}
+    expected={'assets/branding/logo.png':(1024,1024),'assets/branding/splash.png':(432,432),'store-assets/Quizvion-logo-512.png':(512,512),'store-assets/Quizvion-banner-1024x500.png':(1024,500)}
     for density,size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
         expected[f'assets/branding/icon-{density}.png']=(size,size)
     for filename,shape in expected.items():

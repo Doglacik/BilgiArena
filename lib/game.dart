@@ -331,13 +331,13 @@ class PlayerData {
 }
 class BackupCodec {
   static String encode(PlayerData p)=>const JsonEncoder.withIndent('  ').convert({
-    'app':'BilgiArena','schema':1,'createdAt':DateTime.now().toIso8601String(),'player':p.toJson()
+    'app':'Quizvion','schema':1,'createdAt':DateTime.now().toIso8601String(),'player':p.toJson()
   });
   static PlayerData decode(String source){
     if(source.length>1024*1024)throw const FormatException('Yedek dosyası çok büyük.');
     final root=jsonDecode(source);
-    if(root is! Map||root['app']!='BilgiArena'||root['schema']!=1||root['player'] is! Map){
-      throw const FormatException('Geçerli bir BilgiArena JSON yedeği değil.');
+    if(root is! Map||(root['app']!='Quizvion'&&root['app']!='BilgiArena')||root['schema']!=1||root['player'] is! Map){
+      throw const FormatException('Geçerli bir Quizvion veya BilgiArena JSON yedeği değil.');
     }
     final raw=Map<String,dynamic>.from(root['player'] as Map);
     for(final key in ['xp','coins','games','correct','answered','best']){
@@ -362,7 +362,7 @@ class BackupCodec {
 }
 class PlayerStore {
   final SharedPreferences prefs;
-  static const key = 'bilgiarena_player_v1';
+  static const key = 'quizvion_player_v1';
   const PlayerStore(this.prefs);
   PlayerData read() {
     final saved = prefs.getString(key);

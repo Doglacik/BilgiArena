@@ -12,7 +12,7 @@ tree = ET.parse(manifest)
 root = tree.getroot()
 app = root.find('application')
 assert app is not None
-app.set(attr('label'),'BilgiArena')
+app.set(attr('label'),'Quizvion')
 app.set(attr('icon'),'@mipmap/ic_launcher')
 app.set(attr('roundIcon'),'@mipmap/ic_launcher')
 app_id=os.environ.get('ARENA_ADMOB_APP_ID','ca-app-pub-3940256099942544~3347511713')
@@ -80,12 +80,12 @@ for folder in ('values','values-night','values-v31','values-night-v31'):
     styles.write(style,encoding='utf-8',xml_declaration=True)
 # Check Android application ID in Flutter-generated Gradle file.
 gradle = next((p for p in [root_dir/'android/app/build.gradle.kts',root_dir/'android/app/build.gradle'] if p.is_file()),None)
-assert gradle is not None and 'com.bilgiarena.app' in gradle.read_text(), 'Expected Android package ID not found.'
-print('Android: applicationId=com.bilgiarena.app; AdMob application ID configured.')
+assert gradle is not None and 'com.doglacik.quizvion' in gradle.read_text(), 'Expected Android package ID not found.'
+print('Android: applicationId=com.doglacik.quizvion; AdMob application ID configured.')
 
 # Android Storage Access Framework: no broad storage permission is required.
 from shutil import copyfile
-activity = manifest.parent / 'kotlin/com/bilgiarena/app/MainActivity.kt'
+activity = manifest.parent / 'kotlin/com/doglacik/quizvion/MainActivity.kt'
 activity.parent.mkdir(parents=True, exist_ok=True)
 copyfile(root_dir / 'scripts/MainActivity.kt', activity)
 print('Android JSON backup document picker configured.')
@@ -97,12 +97,12 @@ if gradle.suffix == '.kts':
     text=re.sub(r'compileSdk\s*=\s*[^\n]+','compileSdk = 36',text)
     text=re.sub(r'targetSdk\s*=\s*[^\n]+','targetSdk = 36',text)
     assert 'compileSdk = 36' in text and 'targetSdk = 36' in text, 'API 36 configuration failed'
-    marker = '// BilgiArena persistent release signing'
+    marker = '// Quizvion persistent release signing'
     if marker not in text:
         needle = 'android {'
         assert needle in text, 'Android Gradle block not found'
         extra = """
-    // BilgiArena persistent release signing
+    // Quizvion persistent release signing
     val arenaKeyPath = System.getenv("ARENA_KEYSTORE_PATH")
     if (!arenaKeyPath.isNullOrBlank()) {
         signingConfigs.create("arenaRelease") {

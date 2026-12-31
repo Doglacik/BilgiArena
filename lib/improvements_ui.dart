@@ -139,7 +139,7 @@ class ReminderTile extends StatefulWidget{
   @override State<ReminderTile> createState()=>_ReminderTileState();
 }
 class _ReminderTileState extends State<ReminderTile>{
-  static const channel=MethodChannel('com.bilgiarena.app/reminder');
+  static const channel=MethodChannel('com.doglacik.quizvion/reminder');
   bool enabled=false,busy=false;
   TimeOfDay time=const TimeOfDay(hour:20,minute:0);
   @override void initState(){super.initState();unawaited(load());}
