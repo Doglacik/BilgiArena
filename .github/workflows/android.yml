@@ -1,6 +1,15 @@
-name: BilgiArena test APK
+name: BilgiArena Android
 on:
   workflow_dispatch:
+    inputs:
+      consent_test:
+        description: "Use real AdMob app ID with test ad units to exercise UMP"
+        type: boolean
+        default: false
+      build_aab:
+        description: "Build signed production AAB (real AdMob IDs required)"
+        type: boolean
+        default: false
   push:
     branches: [main, master]
     tags: ['v*']
@@ -9,7 +18,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -18,11 +27,13 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.29.3'
+          flutter-version: '3.35.7'
           channel: stable
           cache: true
-      - name: Validate question bank
-        run: python3 scripts/validate_questions.py
+      - name: Install Android API 36
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Validate question bank and branding
+        run: python3 scripts/validate_questions.py && python3 scripts/validate_release.py
       - name: Generate Android project
         run: bash scripts/bootstrap_android.sh
       - name: Fetch Dart packages
@@ -36,16 +47,23 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: bilgiarena-debug-signing-v1
-      - name: Configure Android and build APK
+      - name: Build test APK and optional production AAB
         env:
           ARENA_KEYSTORE_BASE64: ${{ secrets.BILGIARENA_KEYSTORE_BASE64 }}
           ARENA_STORE_PASSWORD: ${{ secrets.BILGIARENA_STORE_PASSWORD }}
           ARENA_KEY_ALIAS: ${{ secrets.BILGIARENA_KEY_ALIAS }}
           ARENA_KEY_PASSWORD: ${{ secrets.BILGIARENA_KEY_PASSWORD }}
+          ADMOB_APP_ID: ${{ vars.BILGIARENA_ADMOB_APP_ID }}
+          ADMOB_BANNER_ID: ${{ vars.BILGIARENA_ADMOB_BANNER_ID }}
+          ADMOB_INTERSTITIAL_ID: ${{ vars.BILGIARENA_ADMOB_INTERSTITIAL_ID }}
+          ADMOB_REWARDED_ID: ${{ vars.BILGIARENA_ADMOB_REWARDED_ID }}
+          CONSENT_TEST: ${{ inputs.consent_test }}
+          BUILD_AAB: ${{ inputs.build_aab }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist
+          signed=false
           if [[ -n "$ARENA_KEYSTORE_BASE64$ARENA_STORE_PASSWORD$ARENA_KEY_ALIAS$ARENA_KEY_PASSWORD" ]]; then
             if [[ -z "$ARENA_KEYSTORE_BASE64" || -z "$ARENA_STORE_PASSWORD" || -z "$ARENA_KEY_ALIAS" || -z "$ARENA_KEY_PASSWORD" ]]; then
               echo "::error::All four BilgiArena signing secrets are required."
@@ -56,20 +74,56 @@ jobs:
             umask 077
             printf '%s' "$ARENA_KEYSTORE_BASE64" | base64 --decode > "$ARENA_KEYSTORE_PATH"
             unset ARENA_KEYSTORE_BASE64
-            bash scripts/bootstrap_android.sh
-            flutter build apk --release
-            cp build/app/outputs/flutter-apk/app-release.apk dist/BilgiArena-v1.0.4-test.apk
-            echo "Persistent signing key used (test ads remain enabled)."
+            signed=true
+          fi
+          mode=demo
+          if [[ "$CONSENT_TEST" == "true" ]]; then
+            python3 scripts/validate_release.py --app-id
+            export ARENA_ADMOB_APP_ID="$ADMOB_APP_ID"
+            mode=consent-test
+          else
+            unset ARENA_ADMOB_APP_ID || true
+          fi
+          bash scripts/bootstrap_android.sh
+          if [[ "$signed" == "true" ]]; then
+            flutter build apk --release --dart-define="ADS_MODE=$mode"
+            cp build/app/outputs/flutter-apk/app-release.apk dist/BilgiArena-v1.0.5-test.apk
           else
             echo "::warning::Signing secrets not configured; using cached debug signing."
+            flutter build apk --debug --dart-define="ADS_MODE=$mode"
+            cp build/app/outputs/flutter-apk/app-debug.apk dist/BilgiArena-v1.0.5-test.apk
+          fi
+          # Every APK remains a test-ad build, regardless of signing or AAB request.
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          "$sdk/build-tools/36.0.0/apksigner" verify --print-certs dist/BilgiArena-v1.0.5-test.apk
+          "$sdk/build-tools/36.0.0/aapt" dump badging dist/BilgiArena-v1.0.5-test.apk > "$RUNNER_TEMP/arena-badging.txt"
+          grep -F "targetSdkVersion:'36'" "$RUNNER_TEMP/arena-badging.txt"
+          if [[ "$BUILD_AAB" == "true" ]]; then
+            if [[ "$signed" != "true" ]]; then
+              echo "::error::Production AAB requires persistent signing secrets."
+              exit 1
+            fi
+            python3 scripts/validate_release.py --live
+            export ARENA_ADMOB_APP_ID="$ADMOB_APP_ID"
             bash scripts/bootstrap_android.sh
-            flutter build apk --debug
-            cp build/app/outputs/flutter-apk/app-debug.apk dist/BilgiArena-v1.0.4-test.apk
+            flutter build appbundle --release --dart-define=ADS_MODE=live --dart-define="ADMOB_BANNER_ID=$ADMOB_BANNER_ID" --dart-define="ADMOB_INTERSTITIAL_ID=$ADMOB_INTERSTITIAL_ID" --dart-define="ADMOB_REWARDED_ID=$ADMOB_REWARDED_ID"
+            cp build/app/outputs/bundle/release/app-release.aab dist/BilgiArena-v1.0.5-release.aab
+            jarsigner -verify dist/BilgiArena-v1.0.5-release.aab
+            python3 scripts/validate_release.py --bundle dist/BilgiArena-v1.0.5-release.aab
           fi
       - name: Upload APK
+        if: ${{ success() }}
         uses: actions/upload-artifact@v4
         with:
-          name: BilgiArena-v1.0.4-test
-          path: dist/BilgiArena-v1.0.4-test.apk
+          name: BilgiArena-v1.0.5-test
+          path: dist/BilgiArena-v1.0.5-test.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload production AAB
+        if: ${{ success() && inputs.build_aab == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: BilgiArena-v1.0.5-release
+          path: dist/BilgiArena-v1.0.5-release.aab
           if-no-files-found: error
           retention-days: 14
