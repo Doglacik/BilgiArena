@@ -118,16 +118,16 @@ jobs:
           bash scripts/bootstrap_android.sh
           if [[ "$signed" == "true" ]]; then
             flutter build apk --release --dart-define="ADS_MODE=$mode"
-            cp build/app/outputs/flutter-apk/app-release.apk dist/Quizvion-v1.0.6-test.apk
+            cp build/app/outputs/flutter-apk/app-release.apk dist/Quizvion-v1.0.7-test.apk
           else
             echo "::warning::Signing secrets not configured; using cached debug signing."
             flutter build apk --debug --dart-define="ADS_MODE=$mode"
-            cp build/app/outputs/flutter-apk/app-debug.apk dist/Quizvion-v1.0.6-test.apk
+            cp build/app/outputs/flutter-apk/app-debug.apk dist/Quizvion-v1.0.7-test.apk
           fi
           # Every APK remains a test-ad build, regardless of signing or AAB request.
           sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
-          "$sdk/build-tools/36.0.0/apksigner" verify --print-certs dist/Quizvion-v1.0.6-test.apk
-          "$sdk/build-tools/36.0.0/aapt" dump badging dist/Quizvion-v1.0.6-test.apk > "$RUNNER_TEMP/arena-badging.txt"
+          "$sdk/build-tools/36.0.0/apksigner" verify --print-certs dist/Quizvion-v1.0.7-test.apk
+          "$sdk/build-tools/36.0.0/aapt" dump badging dist/Quizvion-v1.0.7-test.apk > "$RUNNER_TEMP/arena-badging.txt"
           grep -F "targetSdkVersion:'36'" "$RUNNER_TEMP/arena-badging.txt"
           grep -F "package: name='com.doglacik.quizvion'" "$RUNNER_TEMP/arena-badging.txt"
           if [[ "$BUILD_AAB" == "true" ]]; then
@@ -139,23 +139,23 @@ jobs:
             export ARENA_ADMOB_APP_ID="$ADMOB_APP_ID"
             bash scripts/bootstrap_android.sh
             flutter build appbundle --release --dart-define=ADS_MODE=live --dart-define="ADMOB_BANNER_ID=$ADMOB_BANNER_ID" --dart-define="ADMOB_INTERSTITIAL_ID=$ADMOB_INTERSTITIAL_ID" --dart-define="ADMOB_REWARDED_ID=$ADMOB_REWARDED_ID"
-            cp build/app/outputs/bundle/release/app-release.aab dist/Quizvion-v1.0.6-release.aab
-            jarsigner -verify dist/Quizvion-v1.0.6-release.aab
-            python3 scripts/validate_release.py --bundle dist/Quizvion-v1.0.6-release.aab
+            cp build/app/outputs/bundle/release/app-release.aab dist/Quizvion-v1.0.7-release.aab
+            jarsigner -verify dist/Quizvion-v1.0.7-release.aab
+            python3 scripts/validate_release.py --bundle dist/Quizvion-v1.0.7-release.aab
           fi
       - name: Upload APK
         if: ${{ success() }}
         uses: actions/upload-artifact@v4
         with:
-          name: Quizvion-v1.0.6-test
-          path: dist/Quizvion-v1.0.6-test.apk
+          name: Quizvion-v1.0.7-test
+          path: dist/Quizvion-v1.0.7-test.apk
           if-no-files-found: error
           retention-days: 14
       - name: Upload production AAB
         if: ${{ success() && inputs.build_aab == true }}
         uses: actions/upload-artifact@v4
         with:
-          name: Quizvion-v1.0.6-release
-          path: dist/Quizvion-v1.0.6-release.aab
+          name: Quizvion-v1.0.7-release
+          path: dist/Quizvion-v1.0.7-release.aab
           if-no-files-found: error
           retention-days: 14
