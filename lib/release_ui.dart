@@ -27,12 +27,12 @@ class WelcomePage extends StatelessWidget{
         const Tile(child:Column(children:[
           WelcomeFeature(icon:Icons.quiz_rounded,color:violet,title:'2.000 soru',subtitle:'12 kategori, görseller ve farklı oyun modları'),
           Divider(height:25),
-          WelcomeFeature(icon:Icons.emoji_events_rounded,color:gold,title:'Her gün yeni mücadele',subtitle:'XP, jeton, rozetler ve günlük Arena'),
+          WelcomeFeature(icon:Icons.emoji_events_rounded,color:gold,title:'Her gün yeni mücadele',subtitle:'XP, jeton, rozetler ve günlük yarışmalar'),
           Divider(height:25),
           WelcomeFeature(icon:Icons.insights_rounded,color:mint,title:'Kendi ilerlemeni izle',subtitle:'Yanlışlarını tekrar çöz ve gelişimini takip et'),
         ])),
         const SizedBox(height:24),
-        SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:onFinish,icon:const Icon(Icons.play_arrow_rounded),label:const Text('Arenaya gir'))),
+        SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:onFinish,icon:const Icon(Icons.play_arrow_rounded),label:const Text('Quizvion’a başla'))),
         const SizedBox(height:10),
         Wrap(alignment:WrapAlignment.center,children:[
           TextButton(onPressed:()=>openLegal(context,true),child:const Text('Gizlilik politikası')),

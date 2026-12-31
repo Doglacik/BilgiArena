@@ -24,7 +24,7 @@ void main(){
     expect(find.text('Quizvion'),findsOneWidget);
     expect(find.text('Gizlilik politikası'),findsOneWidget);
     expect(find.text('Kullanım koşulları'),findsOneWidget);
-    await tester.tap(find.text('Arenaya gir'));
+    await tester.tap(find.text('Quizvion’a başla'));
     await tester.pump();
     expect(entered,true);
   });

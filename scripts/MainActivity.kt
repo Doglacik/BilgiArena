@@ -32,6 +32,8 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Rename the existing notification channel without replacing its ID or settings.
+        try { ArenaReminder.refreshChannelName(this) } catch (_: Exception) { }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.doglacik.quizvion/links")
             .setMethodCallHandler { call, result ->
                 try {
@@ -197,6 +199,14 @@ object ArenaReminder {
     private const val CHANNEL = "quizvion_daily"
     private const val ACTION = "com.doglacik.quizvion.DAILY_REMINDER"
     fun prefs(context: Context) = context.getSharedPreferences("arena_reminder", Context.MODE_PRIVATE)
+    fun refreshChannelName(context: Context) {
+        if (Build.VERSION.SDK_INT >= 26) {
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val existing = manager.getNotificationChannel(CHANNEL) ?: return
+            existing.name = "Günün Yarışması"
+            manager.createNotificationChannel(existing)
+        }
+    }
     fun allowed(context: Context): Boolean {
         if (Build.VERSION.SDK_INT >= 33 &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false
@@ -237,14 +247,14 @@ object ArenaReminder {
         if (!allowed(context)) return false
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26) {
-            manager.createNotificationChannel(NotificationChannel(CHANNEL, "Günlük Arena", NotificationManager.IMPORTANCE_DEFAULT))
+            manager.createNotificationChannel(NotificationChannel(CHANNEL, "Günün Yarışması", NotificationManager.IMPORTANCE_DEFAULT))
         }
         val open = PendingIntent.getActivity(context, 8105, Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, CHANNEL) else Notification.Builder(context)
         val notification = builder.setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(if (test) "Quizvion test bildirimi" else "Günlük Arena seni bekliyor!")
+            .setContentTitle(if (test) "Quizvion test bildirimi" else "Günün yarışması seni bekliyor!")
             .setContentText(if (test) "Hatırlatma bildirimleri çalışıyor." else "Bugünün yarışmasını çöz, XP ve jeton kazan.")
             .setContentIntent(open).setAutoCancel(true).build()
         manager.notify(if (test) 8107 else 8106, notification)

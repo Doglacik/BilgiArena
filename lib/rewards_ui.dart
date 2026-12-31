@@ -10,7 +10,7 @@ class DailyArenaTile extends StatelessWidget {
       Container(width:53,height:53,decoration:BoxDecoration(color:gold.withValues(alpha:.15),borderRadius:BorderRadius.circular(15)),
         child:Icon(ready?Icons.emoji_events_rounded:Icons.check_circle_rounded,color:ready?gold:mint,size:30)),
       const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        const Text('Günlük Arena',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900)),
+        Text(GameMode.daily.label,style:TextStyle(fontSize:17,fontWeight:FontWeight.w900)),
         const SizedBox(height:4),Text(ready?'10 soru • Ek 50 XP + 25 jeton':'Bugün tamamlandı • Yarın yenilenir',
           style:TextStyle(fontSize:12,color:Theme.of(context).colorScheme.onSurfaceVariant)),
       ])),Icon(ready?Icons.play_circle_fill_rounded:Icons.lock_clock_rounded,color:ready?gold:mint,size:27)
@@ -27,7 +27,7 @@ class ArenaBadge {
 List<ArenaBadge> arenaBadges(PlayerData p)=>[
   ArenaBadge('İlk adım','1 yarışma',Icons.flag_rounded,p.games>=1),
   ArenaBadge('Isınma turu','5 yarışma',Icons.bolt_rounded,p.games>=5),
-  ArenaBadge('Arena müdavimi','10 yarışma',Icons.sports_esports_rounded,p.games>=10),
+  ArenaBadge('Quizvion müdavimi','10 yarışma',Icons.sports_esports_rounded,p.games>=10),
   ArenaBadge('Kararlı oyuncu','25 yarışma',Icons.trending_up_rounded,p.games>=25),
   ArenaBadge('Yarış tutkunu','50 yarışma',Icons.workspace_premium_rounded,p.games>=50),
   ArenaBadge('Yüzüncü yarışma','100 yarışma',Icons.emoji_events_rounded,p.games>=100),
@@ -38,7 +38,7 @@ List<ArenaBadge> arenaBadges(PlayerData p)=>[
   ArenaBadge('Bilgi hazinesi','500 doğru cevap',Icons.diamond_rounded,p.correct>=500),
   ArenaBadge('Yükseliş','5. seviye',Icons.star_rounded,p.level>=5),
   ArenaBadge('Deneyimli','10. seviye',Icons.star_rounded,p.level>=10),
-  ArenaBadge('Arena ustası','20. seviye',Icons.workspace_premium_rounded,p.level>=20),
+  ArenaBadge('Seviye ustası','20. seviye',Icons.workspace_premium_rounded,p.level>=20),
   ArenaBadge('Şövalye','30. seviye',Icons.shield_rounded,p.level>=30),
   ArenaBadge('Hükümdar','50. seviye',Icons.emoji_events_rounded,p.level>=50),
   ArenaBadge('Kusursuz klasik','Klasikte 10 doğru',Icons.quiz_rounded,p.modeBest(GameMode.classic)>=10),
@@ -46,13 +46,13 @@ List<ArenaBadge> arenaBadges(PlayerData p)=>[
   ArenaBadge('Dirençli','Hayatta Kal: 15 doğru',Icons.favorite_rounded,p.modeBest(GameMode.survival)>=15),
   ArenaBadge('Milyoner','Milyoner: 15 doğru',Icons.emoji_events_rounded,p.modeBest(GameMode.millionaire)>=15),
   ArenaBadge('Gerçek avcısı','Doğru/Yanlış: 10 doğru',Icons.rule_rounded,p.modeBest(GameMode.trueFalse)>=10),
-  ArenaBadge('Günün yıldızı','Günlük Arena: 10 doğru',Icons.calendar_today_rounded,p.modeBest(GameMode.daily)>=10),
+  ArenaBadge('Günün yıldızı','Günün Yarışması: 10 doğru',Icons.calendar_today_rounded,p.modeBest(GameMode.daily)>=10),
   ArenaBadge('Üç günlük ateş','3 günlük seri',Icons.local_fire_department_rounded,p.progress.bestStreak>=3),
   ArenaBadge('Bir haftalık seri','7 günlük seri',Icons.local_fire_department_rounded,p.progress.bestStreak>=7),
   ArenaBadge('İki haftalık seri','14 günlük seri',Icons.local_fire_department_rounded,p.progress.bestStreak>=14),
   ArenaBadge('Otuz günlük seri','30 günlük seri',Icons.local_fire_department_rounded,p.progress.bestStreak>=30),
-  ArenaBadge('Günlük başlangıç','1 Günlük Arena',Icons.calendar_today_rounded,p.progress.n('arenaTotal')>=1),
-  ArenaBadge('Günlük usta','7 Günlük Arena',Icons.event_available_rounded,p.progress.n('arenaTotal')>=7),
+  ArenaBadge('Günlük başlangıç','1 günlük yarışma',Icons.calendar_today_rounded,p.progress.n('arenaTotal')>=1),
+  ArenaBadge('Günlük usta','7 günlük yarışma',Icons.event_available_rounded,p.progress.n('arenaTotal')>=7),
   ArenaBadge('Şanslı oyuncu','5 çark ödülü',Icons.casino_rounded,p.progress.n('wheelSpins')>=5),
   ArenaBadge('Görev tamamlayıcı','10 görev ödülü',Icons.task_alt_rounded,p.progress.n('tasksClaimed')>=10),
 ];
@@ -126,18 +126,15 @@ class _RewardsContentState extends State<RewardsContent> with SingleTickerProvid
           ])),
         ])),
         const SizedBox(height:12),
-        LayoutBuilder(builder:(context,bounds){
-          final width=(bounds.maxWidth-10)/2;
-          return Wrap(spacing:10,runSpacing:10,children:[
-            for(final b in badges)SizedBox(width:width,child:Tile(padding:const EdgeInsets.all(12),child:Column(
-              crossAxisAlignment:CrossAxisAlignment.start,children:[
-                Container(width:44,height:44,decoration:BoxDecoration(color:(b.unlocked?gold:Colors.grey).withValues(alpha:.14),borderRadius:BorderRadius.circular(13)),
-                  child:Icon(b.unlocked?b.icon:Icons.lock_outline_rounded,color:b.unlocked?gold:Colors.grey,size:25)),
-                const SizedBox(height:9),Text(b.name,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:14)),
-                const SizedBox(height:4),Text(b.description,style:TextStyle(fontSize:11,color:Theme.of(context).colorScheme.onSurfaceVariant)),
-              ]))),
-          ]);
-        }),
+        BalancedTileGrid(gap:10,maxColumns:3,children:[
+          for(final b in badges)Tile(padding:const EdgeInsets.all(12),child:Column(
+            crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Container(width:44,height:44,decoration:BoxDecoration(color:(b.unlocked?gold:Colors.grey).withValues(alpha:.14),borderRadius:BorderRadius.circular(13)),
+                child:Icon(b.unlocked?b.icon:Icons.lock_outline_rounded,color:b.unlocked?gold:Colors.grey,size:25)),
+              const SizedBox(height:9),Text(b.name,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:14)),
+              const SizedBox(height:4),Text(b.description,style:TextStyle(fontSize:11,color:Theme.of(context).colorScheme.onSurfaceVariant)),
+            ])),
+        ]),
       ]
     ]);
   }
@@ -186,7 +183,7 @@ class _RewardsContentState extends State<RewardsContent> with SingleTickerProvid
     ]));
   }
   Widget wheelTile(ArenaProgress p,DateTime now)=>Tile(child:Column(children:[
-    const SectionTitle('Arena ödül çarkı'),const SizedBox(height:12),
+    const SectionTitle('Quizvion Çarkı'),const SizedBox(height:12),
     LayoutBuilder(builder:(context,bounds){
       final size=min(bounds.maxWidth,245.0);
       return SizedBox(width:size,height:size+18,child:Stack(alignment:Alignment.center,children:[

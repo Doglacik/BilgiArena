@@ -16,12 +16,12 @@ class TaskSpec {
 const dailyTasks=[
   TaskSpec('d_games','3 yarışmayı tamamla','dayGames',3,30,20),
   TaskSpec('d_correct','15 doğru cevap ver','dayCorrect',15,40,25),
-  TaskSpec('d_arena','Günlük Arena’yı tamamla','dayArena',1,50,35),
+  TaskSpec('d_arena','Günün yarışmasını tamamla','dayArena',1,50,35),
 ];
 const weeklyTasks=[
   TaskSpec('w_games','10 yarışmayı tamamla','weekGames',10,100,60,weekly:true),
   TaskSpec('w_correct','60 doğru cevap ver','weekCorrect',60,150,80,weekly:true),
-  TaskSpec('w_arena','3 Günlük Arena tamamla','weekArena',3,180,100,weekly:true),
+  TaskSpec('w_arena','3 günlük yarışma tamamla','weekArena',3,180,100,weekly:true),
 ];
 
 /// Immutable local progression. Periods are evaluated using local calendar

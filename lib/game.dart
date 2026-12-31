@@ -12,7 +12,7 @@ extension GameModeText on GameMode {
     GameMode.survival => 'Hayatta Kal',
     GameMode.millionaire => 'Milyoner',
     GameMode.trueFalse => 'Doğru / Yanlış',
-    GameMode.daily => 'Günlük Arena',
+    GameMode.daily => 'Günün Yarışması',
     GameMode.visual => 'Görseli Tahmin Et',
     GameMode.chain => 'Bilgi Zinciri',
     GameMode.review => 'Yanlışlarım',
@@ -337,7 +337,7 @@ class BackupCodec {
     if(source.length>1024*1024)throw const FormatException('Yedek dosyası çok büyük.');
     final root=jsonDecode(source);
     if(root is! Map||(root['app']!='Quizvion'&&root['app']!='BilgiArena')||root['schema']!=1||root['player'] is! Map){
-      throw const FormatException('Geçerli bir Quizvion veya BilgiArena JSON yedeği değil.');
+      throw const FormatException('Geçerli bir Quizvion JSON yedeği değil.');
     }
     final raw=Map<String,dynamic>.from(root['player'] as Map);
     for(final key in ['xp','coins','games','correct','answered','best']){

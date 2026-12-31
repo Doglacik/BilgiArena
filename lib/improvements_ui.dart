@@ -106,7 +106,7 @@ class PersonalRecords extends StatelessWidget{
     ]));
   }
   Widget _record(IconData icon,Color color,String label,String value)=>Padding(padding:const EdgeInsets.symmetric(vertical:7),child:Row(children:[
-    Icon(icon,color:color,size:22),const SizedBox(width:10),Expanded(child:Text(label)),Flexible(child:Text(value,textAlign:TextAlign.end,style:const TextStyle(fontWeight:FontWeight.w800))),
+    Icon(icon,color:color,size:22),const SizedBox(width:10),Expanded(flex:5,child:Text(label)),const SizedBox(width:8),Expanded(flex:4,child:Text(value,textAlign:TextAlign.end,style:const TextStyle(fontWeight:FontWeight.w800))),
   ]));
 }
 

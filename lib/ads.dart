@@ -182,8 +182,8 @@ class _ArenaBannerState extends State<ArenaBanner> {
   @override Widget build(BuildContext context) {
     if (!_loaded || _ad==null || MediaQuery.sizeOf(context).width < 320) return const SizedBox.shrink();
     return Container(color:Theme.of(context).colorScheme.surface,
-      padding:const EdgeInsets.only(top:3,bottom:3),
-      alignment:Alignment.center, height:56, child:SizedBox(width:320,height:50, child:AdWidget(ad:_ad!)));
+      padding:const EdgeInsets.symmetric(vertical:8),
+      alignment:Alignment.center, height:66, child:SizedBox(width:320,height:50, child:AdWidget(ad:_ad!)));
   }
   @override void dispose() { widget.ads.ready.removeListener(_sync); _retry?.cancel(); _ad?.dispose(); super.dispose(); }
 }
