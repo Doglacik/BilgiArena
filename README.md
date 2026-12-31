@@ -1,44 +1,58 @@
-# BilgiArena – 1.0.4 (test)
+# BilgiArena – 1.0.5 (yayın hazırlığı)
 
-Android / Flutter • Paket: `com.bilgiarena.app` • Sürüm: `1.0.4+5`
+Android / Flutter • Paket: `com.bilgiarena.app` • Sürüm: `1.0.5+6` • Android hedefi: API 36.
 
 ## Yenilikler
-- Ana ekran ve Yarış ekranının üstünde 2.000 toplam soru (1.960 metin + 40 görsel).
-- İstatistik > Yanlışlarım: yalnızca geçmişte yanlış cevaplanan soru kimliklerinin listesi, kalan soru sayısı, 10 soruya kadar tekrar. Başarılı tekrar o soru kimliğini kaldırır. Aynı bilginin farklı soru varyantları ayrı kayıt olabilir.
-- Sonuç > Cevapları ve açıklamaları incele: Tümü / Doğrular / Yanlışlar filtreleri. Tekrar sonucu kaç sorunun listeden çıkarıldığı gösterilir.
-- 7/30 günlük yarışma grafiği, dönemsel doğru/cevaplanan, yarışma XP'si ve kategori yüzdeleri. Tarihli geçmiş 1.0.4 ile tutulmaya başlar; eski toplam kayıtlar korunur.
-- 8 avatar, kişisel rekorlar; avatar ve tarihli kayıtlar JSON yedeğine eklenir.
-- Profil > günlük yarışma hatırlatması, saat seçimi, Android bildirim izni ve test bildirimi. Alarm dakikası yaklaşık; pil optimizasyonu veya zorla durdurma geciktirebilir/engelleyebilir. Cihazdaki bildirim ayarı JSON'a dahil değildir.
-- Önceki oyun modları, 30 rozet, hediyeler, görevler, çark, yedek ve test reklamları korunur.
+- Özgün BilgiArena logosu, Android açılış görseli ve ilk kullanım ekranı.
+- Profil > Uygulama ve destek: paylaş, değerlendir, destek e-postası, web sitesi, reklam izinleri, gizlilik ve koşullar. Yasal metinler çevrimdışı okunabilir.
+- Önceki 2.000 soru, 12 kategori, oyun modları, ödüller, 7/30 günlük grafikler, yanlışlar, avatar, JSON yedekleme ve hatırlatmalar korunur.
+- Varsayılan APK yalnızca demo reklam birimlerini kullanır. UMP izin akışı, gerçek uygulama kimliğiyle isteğe bağlı test edilir. Canlı AAB reklamları UMP izin kontrolü olmadan yüklemez.
+- 512×512 mağaza logosu, 1024×500 tanıtım grafiği ve GitHub Pages kaynakları dahil.
+- Flutter 3.35.7 / JDK 17 ve API 36; yayın AAB içinde 64 bit ELF yük bölümü hizalaması kontrol edilir.
 
-## GitHub güncellemesi
-1. Önce 1.0.3 uygulamasında Profil > JSON yedek oluştur ile kayıtları uygulama dışındaki İndirilenler klasörüne kaydet.
-2. ZIP içeriğini mevcut GitHub BilgiArena deposunun köküne yükle (gizli .github hariç).
-3. Commit: `BilgiArena v1.0.4 - Review, analytics and profile improvements`.
-4. Gizli `.github/workflows/android.yml` dosyasını ZIP'teki yeni içerikle güncelle. Commit: `Configure v1.0.4 APK workflow and persistent signing`.
-5. İmzalama kurulumunu aşağıdaki gibi tamamla. Secrets yoksa test derlemesi eski debug cache ile devam eder.
-6. Actions > son başarılı çalışma > `BilgiArena-v1.0.4-test` Artifact'ını indir. İlk kalıcı imzalı derleme mevcut debug APK'dan farklı imzalı olabileceği için bir kez yeniden kurulum gerekebilir. Yedek geri yüklenebilir. Aynı anahtar ve paket adı korunduğunda sonraki sürümler güncelleme olarak yüklenebilir.
+## 1. Önce test APK
+1. 1.0.4'te Profil > JSON yedek oluştur ile uygulama dışına yedek alın.
+2. ZIP içeriğini mevcut GitHub reposunun köküne yükleyin. Commit: `BilgiArena v1.0.5 - Release preparation and privacy`.
+3. Gizli `.github/workflows/android.yml` içeriğini yeni dosyayla değiştirin. Commit: `Configure v1.0.5 Android APK and signed AAB workflow`.
+4. Actions > BilgiArena Android > son başarılı çalışma > `BilgiArena-v1.0.5-test` dosyasını indirin.
+5. Önce eski uygulamanın üzerine yüklemeyi deneyin. İlk imza değişimi nedeniyle gerekirse yedek aldıktan sonra temiz kurulum yapın ve yedeği geri yükleyin.
+6. Test APK her zaman test birimleri kullanır; gerçek reklamlara geliştirici olarak tıklamayın.
 
-## Kalıcı APK imzası (bir defalık)
-Anahtar ve şifreler sana ait olmalıdır; burada gerçek anahtar veya şifre yoktur. Windows'ta JDK 17 ve keytool varsa `scripts/create_signing_key.ps1` betiğini PowerShell ile çalıştır veya aşağıdaki komutla kendi anahtarını üret. Güçlü bir parola belirle. PKCS12 ile anahtar parolası ve depo parolası aynıdır. Oluşan özel klasörü güvenli yedekle, anahtarı yeniden oluşturma. Betiği GitHub Actions'ta çalıştırma.
+## 2. GitHub Pages
+GitHub > Settings > Pages > Deploy from a branch > main > /docs > Save.
+- Ana sayfa: https://doglacik.github.io/BilgiArena/
+- Gizlilik: https://doglacik.github.io/BilgiArena/privacy.html
+- Koşullar: https://doglacik.github.io/BilgiArena/terms.html
+Yayınlamadan önce geliştirici adı, e-posta, veri işleme ve saklama açıklamalarını doğrulayın. Gizlilik ve kullanım koşulları teknik taslaktır; uygulamaya özel hukuki değerlendirme ve doğru mağaza beyanları geliştiricinin sorumluluğundadır. Mağaza bağlantısı henüz etkin olmayabilir. AdMob app-ads.txt için geliştirici web sitesinin kök alanını ve AdMob'un verdiği gerçek yayıncı satırını ayrıca doğrulayın; sahte yayıncı ID eklenmemiştir.
 
-GitHub: https://github.com/Doglacik/BilgiArena/settings/secrets/actions
-Repository secrets > New repository secret:
-- BILGIARENA_KEYSTORE_BASE64: özel klasördeki bilgiarena-keystore-base64.txt dosyasının tüm metni
-- BILGIARENA_STORE_PASSWORD: keytool sırasında belirlediğin depo parolası
-- BILGIARENA_KEY_ALIAS: bilgiarena
-- BILGIARENA_KEY_PASSWORD: aynı parola (PKCS12 için)
-Anahtar ve Base64 dosyasını depoya, sohbetlere veya herkese açık bir alana yükleme. Dört secret da varsa workflow özel anahtar ile release APK oluşturur. Eksik secret varsa bilinçli olarak hata verir. Hiç secret yoksa eski debug imzası ile test APK oluşturur. Her iki yapıda reklamlar test reklamıdır. Google Play yayın imzalama süreci ayrıca yapılandırılmalıdır.
+## 3. Kalıcı imzalama (bir defalık)
+Anahtarı depoya veya sohbete yüklemeyin. JDK 17 ve keytool bulunan Windows bilgisayarda `scripts/create_signing_key.ps1` betiğini çalıştırın. Önceden BilgiArena için oluşturduğunuz özel anahtar varsa onu yeniden kullanın; yeni anahtar oluşturmayın.
+https://github.com/Doglacik/BilgiArena/settings/secrets/actions > Repository secrets > New repository secret
+- BILGIARENA_KEYSTORE_BASE64: yerel özel Base64 anahtar dosyasındaki metin
+- BILGIARENA_STORE_PASSWORD: depo parolası
+- BILGIARENA_KEY_ALIAS: bilgiarena (betikteki varsayılan alias)
+- BILGIARENA_KEY_PASSWORD: PKCS12 anahtarı için depo parolasıyla aynı
+Anahtar ve şifreyi güvenle saklayın. Dördü varsa APK kalıcı anahtarla imzalanır; önceki debug imzasından geçişte bir defalık temiz kurulum gerekebilir. Hiçbiri yoksa APK eski debug cache ile üretilir; eksik secret varsa işlem durur. Play App Signing dağıtım anahtarı ve yükleme anahtarı ayrı kavramlardır; mağazadan indirilen APK ile yerel test APK'sı farklı imzaya sahip olabilir.
 
-## Test listesi
-- [ ] Sürüm, 2.000 toplam soru ve eski kayıtlar.
-- [ ] Yanlışlarım listesinde yalnızca yanlışlar, doğru tekrar sonrası kalan sayı azalıyor.
-- [ ] Sonuç filtreleri.
-- [ ] Günlük yarışma sonrası 7/30 gün grafiği ve dönemsel değerler.
-- [ ] Avatar seçimi ve yeniden açılışta korunması.
-- [ ] Hatırlatma izni, saat seçimi, test bildirimi, günlük hatırlatma ve kapatma.
-- [ ] JSON yedek/geri yükleme (avatar, geçmiş, yanlışlar, önceki kayıtlar).
-- [ ] Önceki oyun modları, görevler, ödüller ve reklamlar.
-- [ ] Kalıcı imzalı APK ilk kurulumu ve sonraki sürümde üstüne güncelleme.
+## 4. AdMob ve gerçek izin testi
+AdMob hesabında com.bilgiarena.app için Android uygulaması ve üç reklam birimi (banner, geçiş, ödüllü) oluşturun. Gizlilik ve mesajlaşma kısmında gerekli mesajları yapılandırın. GitHub Settings > Secrets and variables > Actions > Variables alanına dört repo değişkenini ekleyin:
+- BILGIARENA_ADMOB_APP_ID: ca-app-pub-…~…
+- BILGIARENA_ADMOB_BANNER_ID: ca-app-pub-…/…
+- BILGIARENA_ADMOB_INTERSTITIAL_ID: ca-app-pub-…/…
+- BILGIARENA_ADMOB_REWARDED_ID: ca-app-pub-…/…
+ID'ler aynı gerçek yayıncıya ait olmalıdır. Gizli keystore şifrelerinden farklı olarak reklam ID'leri uygulamada açıkça bulunur.
+Actions > BilgiArena Android > Run workflow > consent_test seçin, build_aab kapalı kalsın. Bu APK gerçek uygulama kimliği ve UMP kullanır; birim kimlikleri Google test birimleridir. Gerekli izin ekranının gösterilmesi bölge ve AdMob mesaj yapılandırmasına bağlıdır. İzin denetimi başarısızsa reklamlar yüklenmez, yarışmalar devam eder. Android cihaz ve AdMob mesaj yapılandırması üzerinde doğrulayın.
 
-Flutter SDK yerelde olmadığından derleme, Flutter testleri, gerçek cihaz bildirimleri ve kalıcı imzalı APK'nın cihazda güncellenmesi CI/telefon üzerinde doğrulanmalıdır. Soru bankası önceki sürümle aynıdır.
+## 5. Yayın AAB
+Testler, gerçek AdMob ID ve UMP mesaj yapılandırması, dört imza secret'ı ve gizlilik sayfası tamamlandığında Actions > BilgiArena Android > Run workflow > build_aab seçip çalıştırın. `BilgiArena-v1.0.5-release` artifact içindeki .aab dosyası gerçek reklam birimleriyle ve özel yükleme anahtarıyla imzalanır. APK artifact'ı her durumda test reklamı kullanır. Canlı derlemenin mağaza kabulü, hedef kitle, veri güvenliği, SDK ve 16 KB uyumluluğu Play Console'da kontrol edilmelidir.
+
+## 6. Test
+- İlk açılışta logo ve karşılama, ikinci açılışta ana ekran.
+- 1.0.5 ve eski kayıtlar; 2.000 soru ve eski modlar.
+- Paylaşım, Play bağlantısı, destek, politika, koşullar, çevrimdışı metin, bağlantı kopyalama.
+- Test reklamı modunun görünmesi, kayıtlar ve bildirim.
+- Ayrı consent_test APK ile UMP ve izin yokken çevrimdışı oyun.
+- Aynı kalıcı imzayla sonraki APK güncellemesi; signed AAB Play Console kontrolü.
+
+Resmî referanslar: https://developers.google.com/admob/flutter/privacy ; https://developers.google.com/admob/android/privacy/play-data-disclosure ; https://support.google.com/googleplay/android-developer/answer/11926878 ; https://support.google.com/googleplay/android-developer/answer/9859455 .
+Bu ortamda Flutter/Android SDK yoktur. Yapısal kontroller yerelde, derleme ve cihaz testleri GitHub Actions/telefonda yapılmalıdır. Canlı reklam ID'leri veya özel imza anahtarı pakete dahil değildir.

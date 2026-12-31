@@ -1,7 +1,7 @@
 name: app
 description: BilgiArena - Türkçe bilgi yarışması.
 publish_to: 'none'
-version: 1.0.4+5
+version: 1.0.5+6
 environment:
   sdk: '>=3.6.0 <4.0.0'
 dependencies:
@@ -20,3 +20,5 @@ flutter:
   assets:
     - assets/questions.json
     - assets/visual/
+    - assets/branding/
+    - assets/legal/

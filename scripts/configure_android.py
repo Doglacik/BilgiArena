@@ -1,4 +1,5 @@
-"""Configure the generated Android manifest for a TEST-ONLY build."""
+"""Configure generated Android packaging, API 36, branding and ads."""
+import os,re
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -12,7 +13,10 @@ root = tree.getroot()
 app = root.find('application')
 assert app is not None
 app.set(attr('label'),'BilgiArena')
-app.set(attr('icon'),'@drawable/bilgiarena_icon')
+app.set(attr('icon'),'@mipmap/ic_launcher')
+app.set(attr('roundIcon'),'@mipmap/ic_launcher')
+app_id=os.environ.get('ARENA_ADMOB_APP_ID','ca-app-pub-3940256099942544~3347511713')
+assert re.fullmatch(r'ca-app-pub-\d{16}~\d{10}',app_id),'Invalid AdMob application ID'
 for permission in ['android.permission.INTERNET','android.permission.ACCESS_NETWORK_STATE','android.permission.POST_NOTIFICATIONS','android.permission.RECEIVE_BOOT_COMPLETED']:
     if not any(p.get(attr('name')) == permission for p in root.findall('uses-permission')):
         root.insert(0, ET.Element('uses-permission',{attr('name'):permission}))
@@ -21,7 +25,7 @@ for entry in app.findall('meta-data'):
         app.remove(entry)
 ET.SubElement(app,'meta-data',{
     attr('name'):'com.google.android.gms.ads.APPLICATION_ID',
-    attr('value'):'ca-app-pub-3940256099942544~3347511713',
+    attr('value'):app_id,
 })
 for entry in app.findall('receiver'):
     if entry.get(attr('name')) == '.ArenaReminderReceiver':
@@ -33,22 +37,51 @@ for action in ['android.intent.action.BOOT_COMPLETED','android.intent.action.TIM
 ET.indent(tree,space='    ')
 tree.write(manifest,encoding='utf-8',xml_declaration=True)
 
-icon = manifest.parent / 'res/drawable/bilgiarena_icon.xml'
-icon.parent.mkdir(parents=True, exist_ok=True)
-icon.write_text('''<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#111428" android:pathData="M0,0h108v108h-108z"/>
-    <path android:fillColor="#8057DF" android:pathData="M18,16h72q5,0 5,5v66q0,5 -5,5h-72q-5,0 -5,-5v-66q0,-5 5,-5z"/>
-    <path android:fillColor="#FFCA51" android:pathData="M58,23L32,58h20l-5,27L78,43H57z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M24,25h12v4h-12zM28,21h4v12h-4zM72,75h12v4h-12zM76,71h4v12h-4z"/>
-</vector>
-''',encoding='utf-8')
+# Pre-rendered branding files: Pillow is not needed by CI.
+from shutil import copyfile
+res=manifest.parent/'res'
+brand=root_dir/'assets/branding'
+for density in ('mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi'):
+    target=res/f'mipmap-{density}/ic_launcher.png'
+    target.parent.mkdir(parents=True,exist_ok=True)
+    copyfile(brand/f'icon-{density}.png',target)
+splash=res/'drawable-nodpi/arena_splash.png'
+splash.parent.mkdir(parents=True,exist_ok=True)
+copyfile(brand/'splash.png',splash)
+for folder in ('drawable','drawable-v21'):
+    launch=res/folder/'launch_background.xml'
+    launch.parent.mkdir(parents=True,exist_ok=True)
+    launch.write_text("""<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item><shape android:shape="rectangle"><solid android:color="#111428"/></shape></item>
+  <item android:gravity="center" android:width="180dp" android:height="180dp" android:drawable="@drawable/arena_splash"/>
+</layer-list>
+""",encoding='utf-8')
+# Android 12+ native splash. Existing NormalTheme is left intact.
+for folder in ('values','values-night','values-v31','values-night-v31'):
+    style=res/folder/'styles.xml'
+    style.parent.mkdir(parents=True,exist_ok=True)
+    if style.exists():
+        styles=ET.parse(style)
+    else:
+        styles=ET.ElementTree(ET.Element('resources'))
+    resources=styles.getroot()
+    launch=next((e for e in resources.findall('style') if e.get('name')=='LaunchTheme'),None)
+    if launch is None:
+        launch=ET.SubElement(resources,'style',{'name':'LaunchTheme','parent':'@android:style/Theme.Black.NoTitleBar'})
+    updates={'android:windowBackground':'@drawable/launch_background'}
+    if 'v31' in folder:
+        updates.update({'android:windowSplashScreenBackground':'#111428','android:windowSplashScreenAnimatedIcon':'@drawable/arena_splash'})
+    for key,value in updates.items():
+        item=next((e for e in launch.findall('item') if e.get('name')==key),None)
+        if item is None:item=ET.SubElement(launch,'item',{'name':key})
+        item.text=value
+    ET.indent(styles,space='    ')
+    styles.write(style,encoding='utf-8',xml_declaration=True)
 # Check Android application ID in Flutter-generated Gradle file.
 gradle = next((p for p in [root_dir/'android/app/build.gradle.kts',root_dir/'android/app/build.gradle'] if p.is_file()),None)
 assert gradle is not None and 'com.bilgiarena.app' in gradle.read_text(), 'Expected Android package ID not found.'
-print('Android: applicationId=com.bilgiarena.app; test AdMob app ID configured.')
+print('Android: applicationId=com.bilgiarena.app; AdMob application ID configured.')
 
 # Android Storage Access Framework: no broad storage permission is required.
 from shutil import copyfile
@@ -61,6 +94,9 @@ print('Android JSON backup document picker configured.')
 # signing only when all four secrets are supplied at build time.
 if gradle.suffix == '.kts':
     text = gradle.read_text()
+    text=re.sub(r'compileSdk\s*=\s*[^\n]+','compileSdk = 36',text)
+    text=re.sub(r'targetSdk\s*=\s*[^\n]+','targetSdk = 36',text)
+    assert 'compileSdk = 36' in text and 'targetSdk = 36' in text, 'API 36 configuration failed'
     marker = '// BilgiArena persistent release signing'
     if marker not in text:
         needle = 'android {'
@@ -82,10 +118,9 @@ if gradle.suffix == '.kts':
         old = 'signingConfig = signingConfigs.getByName("debug")'
         assert old in text, 'Expected generated Flutter release signing line not found'
         text = text.replace(old, 'signingConfig = signingConfigs.getByName(if (arenaKeyPath.isNullOrBlank()) "debug" else "arenaRelease")', 1)
-        gradle.write_text(text)
+    gradle.write_text(text)
 else:
     # Existing Groovy scaffold can still build fallback debug APK. Do not
     # silently use a different release key when signing secrets are present.
-    import os
-    assert not os.environ.get('ARENA_KEYSTORE_PATH'), 'Persistent signing requires Kotlin DSL Flutter scaffold.'
+    raise RuntimeError('API 36 build requires Kotlin DSL Flutter scaffold.')
 print('Android reminder receiver and conditional release signing configured.')

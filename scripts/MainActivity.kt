@@ -11,6 +11,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.net.Uri
 import java.util.Calendar
 import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
@@ -31,6 +32,33 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.bilgiarena.app/links")
+            .setMethodCallHandler { call, result ->
+                try {
+                    val value = call.argument<String>("value") ?: ""
+                    when (call.method) {
+                        "open" -> {
+                            val uri = Uri.parse(value)
+                            if (uri.scheme !in listOf("https", "mailto")) {
+                                result.success(false)
+                                return@setMethodCallHandler
+                            }
+                            startActivity(Intent(if (uri.scheme == "mailto") Intent.ACTION_SENDTO else Intent.ACTION_VIEW, uri))
+                            result.success(true)
+                        }
+                        "share" -> {
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, value)
+                            }
+                            startActivity(Intent.createChooser(intent, "BilgiArena’yı paylaş"))
+                            result.success(true)
+                        }
+                        else -> result.notImplemented()
+                    }
+                } catch (_: Exception) { result.success(false) }
+            }
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.bilgiarena.app/reminder")
             .setMethodCallHandler { call, result ->
                 try {

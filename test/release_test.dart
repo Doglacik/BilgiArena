@@ -1,0 +1,29 @@
+import 'package:app/ads.dart';
+import 'package:app/main.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main(){
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('demo build keeps known test ad unit IDs and legal assets',()async{
+    expect(ArenaAds.mode,'demo');
+    expect(ArenaAds.live,false);
+    expect(ArenaAds.bannerId,'ca-app-pub-3940256099942544/6300978111');
+    expect((await rootBundle.loadString('assets/legal/privacy.txt')).contains('AdMob'),isTrue);
+    expect((await rootBundle.loadString('assets/legal/terms.txt')).contains('BilgiArena'),isTrue);
+  });
+  testWidgets('welcome screen offers entry and legal links',(tester)async{
+    await tester.binding.setSurfaceSize(const Size(420,900));
+    addTearDown(()=>tester.binding.setSurfaceSize(null));
+    bool entered=false;
+    await tester.pumpWidget(MaterialApp(home:WelcomePage(onFinish:()async{entered=true;})));
+    await tester.pumpAndSettle();
+    expect(find.text('BilgiArena'),findsOneWidget);
+    expect(find.text('Gizlilik politikası'),findsOneWidget);
+    expect(find.text('Kullanım koşulları'),findsOneWidget);
+    await tester.tap(find.text('Arenaya gir'));
+    await tester.pump();
+    expect(entered,true);
+  });
+}

@@ -10,6 +10,7 @@ import 'progress.dart';
 
 part 'rewards_ui.dart';
 part 'improvements_ui.dart';
+part 'release_ui.dart';
 
 const ink = Color(0xff111428);
 const panel = Color(0xff20243e);
@@ -47,7 +48,7 @@ Future<void> main() async {
   try {
     final prefs=await SharedPreferences.getInstance();
     final bank=await QuestionBank.load();
-    runApp(ArenaApp(bank:bank,store:PlayerStore(prefs),ads:ArenaAds()));
+    runApp(ArenaApp(bank:bank,store:PlayerStore(prefs),ads:ArenaAds(),welcome:!(prefs.getBool('bilgiarena_welcome_seen_v1')??false)));
   } catch(e) {
     runApp(MaterialApp(home:Scaffold(body:SafeArea(child:Center(child:Padding(
       padding:const EdgeInsets.all(28),
@@ -78,13 +79,16 @@ class ArenaApp extends StatefulWidget {
   final QuestionBank bank;
   final PlayerStore store;
   final ArenaAds ads;
-  const ArenaApp({super.key,required this.bank,required this.store,required this.ads});
+  final bool welcome;
+  const ArenaApp({super.key,required this.bank,required this.store,required this.ads,this.welcome=false});
   @override State<ArenaApp> createState()=>_ArenaAppState();
 }
 class _ArenaAppState extends State<ArenaApp> {
   late PlayerData player;
+  late bool welcome;
   @override void initState(){
     super.initState();
+    welcome=widget.welcome;
     try {
       final saved=widget.store.read();
       player=saved.touch(DateTime.now());
@@ -93,7 +97,13 @@ class _ArenaAppState extends State<ArenaApp> {
       }
     }
     catch(e) {player=const PlayerData(); debugPrint('Kayıt okunamadı: $e');}
-    unawaited(widget.ads.start());
+    if(!welcome)WidgetsBinding.instance.addPostFrameCallback((_){if(mounted)unawaited(widget.ads.start());});
+  }
+  Future<void> finishWelcome() async{
+    try{await widget.store.prefs.setBool('bilgiarena_welcome_seen_v1',true);}catch(_){}
+    if(!mounted)return;
+    setState(()=>welcome=false);
+    WidgetsBinding.instance.addPostFrameCallback((_){if(mounted)unawaited(widget.ads.start());});
   }
   Future<void> update(PlayerData next) async {
     // Persist before confirming any earned rewards.
@@ -105,7 +115,7 @@ class _ArenaAppState extends State<ArenaApp> {
     locale:const Locale('tr','TR'),supportedLocales:const [Locale('tr','TR')],
     localizationsDelegates:GlobalMaterialLocalizations.delegates,
     theme:arenaTheme(false),darkTheme:arenaTheme(true),themeMode:player.dark?ThemeMode.dark:ThemeMode.light,
-    home: ArenaHome(bank:widget.bank,ads:widget.ads,player:player,update:update),
+    home: welcome?WelcomePage(onFinish:finishWelcome):ArenaHome(bank:widget.bank,ads:widget.ads,player:player,update:update),
   );
   @override void dispose(){widget.ads.dispose();super.dispose();}
 }
@@ -283,7 +293,7 @@ class _ArenaHomeState extends State<ArenaHome> with WidgetsBindingObserver {
         onShield:()=>rewardAction((p,t)=>p.buyShield(t),'Seri koruma etkinleştirildi.'),
         onSpin:spinWheel),
       StatsContent(player:player,bank:widget.bank,onReview:openMissed),
-      ProfileContent(player:player,onTheme:changeTheme,enabled:enabled,onExport:exportBackup,onImport:importBackup,onAvatar:changeAvatar),
+      ProfileContent(player:player,onTheme:changeTheme,enabled:enabled,onExport:exportBackup,onImport:importBackup,onAvatar:changeAvatar,ads:widget.ads),
     ];
     return Scaffold(
       body:SafeArea(bottom:false,child:IndexedStack(index:tab,children:screens)),
@@ -368,8 +378,7 @@ class HomeContent extends StatelessWidget {
   const HomeContent({super.key,required this.player,required this.bank,required this.onStart,required this.onMode,required this.onAll,required this.onRewards});
   @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.fromLTRB(20,18,20,20),children:[
     Row(children:[
-      Container(height:44,width:44,decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xffad83ff),Color(0xff5f35c6)]),
-        borderRadius:BorderRadius.circular(14)),child:const Icon(Icons.bolt_rounded,color:Colors.white,size:31)),
+      const BrandMark(size:48),
       const SizedBox(width:9),
       Expanded(child:Text.rich(TextSpan(style:TextStyle(fontSize:25,fontWeight:FontWeight.w900,letterSpacing:-1.1,color:Theme.of(context).colorScheme.onSurface),
         children:[const TextSpan(text:'Bilgi'),TextSpan(text:'Arena',style:TextStyle(color:Theme.of(context).colorScheme.primary))]),maxLines:1,overflow:TextOverflow.ellipsis)),
@@ -522,9 +531,10 @@ class ProfileContent extends StatelessWidget {
   final PlayerData player;
   final ValueChanged<bool> onTheme;
   final ValueChanged<int> onAvatar;
+  final ArenaAds ads;
   final bool enabled;
   final VoidCallback onExport,onImport;
-  const ProfileContent({super.key,required this.player,required this.onTheme,required this.enabled,required this.onExport,required this.onImport,required this.onAvatar});
+  const ProfileContent({super.key,required this.player,required this.onTheme,required this.enabled,required this.onExport,required this.onImport,required this.onAvatar,required this.ads});
   @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.all(20),children:[
     const PageHeading('Profil','Arena yolculuğun'),const SizedBox(height:17),
     Tile(child:Column(children:[
@@ -547,8 +557,10 @@ class ProfileContent extends StatelessWidget {
       ListTile(leading:const Icon(Icons.restore_rounded),title:const Text('Yedeği geri yükle'),
         subtitle:const Text('BilgiArena JSON dosyası seç'),enabled:enabled,onTap:enabled?onImport:null),
       const Divider(height:1),
-      const ListTile(leading:Icon(Icons.info_outline),title:Text('BilgiArena 1.0.4'),subtitle:Text('Test sürümü • Google AdMob test reklamları')),
-    ]))
+      const ListTile(leading:Icon(Icons.info_outline),title:Text('BilgiArena 1.0.5'),subtitle:Text(ArenaAds.live?'Yayın sürümü • Google AdMob':'Test sürümü • Google AdMob test reklamları')),
+    ])),
+    const SizedBox(height:20),const SectionTitle('Uygulama ve destek'),const SizedBox(height:9),
+    ReleaseLinks(ads:ads),
   ]);
 }
 
@@ -639,7 +651,7 @@ class ModeIntro extends StatelessWidget{
         GameMode.chain=>'20 soru boyunca arka arkaya doğru cevaplar ver. Yanlışta zincir sıfırlanır, oyun devam eder. En uzun zincirin her adımı 5 ek XP kazandırır.',
         GameMode.review=>'Daha önce yanlış cevapladığın en çok 10 soruyu tekrar çöz. Doğru cevapladıkların listeden çıkar.',
       }),
-      const SizedBox(height:10),Text(mode==GameMode.daily?'Karışık kategoriler • Her gün yenilenir.':mode==GameMode.review?'Gelişim için tekrar • Joker yok.':'Karışık kategoriler • Jokerler isteğe bağlı test reklamıyla açılır.',
+      const SizedBox(height:10),Text(mode==GameMode.daily?'Karışık kategoriler • Her gün yenilenir.':mode==GameMode.review?'Gelişim için tekrar • Joker yok.':'Karışık kategoriler • Jokerler isteğe bağlı ödüllü reklamla açılır.',
         style:TextStyle(fontSize:12,color:Theme.of(context).colorScheme.onSurfaceVariant)),
       const SizedBox(height:19),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:()=>Navigator.pop(context,true),
         icon:const Icon(Icons.play_arrow_rounded),label:const Text('Yarışmayı başlat'))),
@@ -899,7 +911,7 @@ class _ResultPageState extends State<ResultPage> {
         const SizedBox(height:15),
         if(widget.ads.active&&result.coins>0)OutlinedButton.icon(onPressed:bonusClaimed||busy?null:doubleCoins,
           icon:Icon(bonusClaimed?Icons.check_circle_rounded:Icons.play_circle_rounded),
-          label:Text(bonusClaimed?'Bonus jeton alındı':busy?'İşlem sürüyor…':earnedPending?'Bonus ödülü kaydet':'Jetonunu ikiye katla • Test reklamı')),
+          label:Text(bonusClaimed?'Bonus jeton alındı':busy?'İşlem sürüyor…':earnedPending?'Bonus ödülü kaydet':'Jetonunu ikiye katla')),
         const SizedBox(height:8),FilledButton.icon(onPressed:busy?null:()=>Navigator.pop(context),
           icon:const Icon(Icons.home_rounded),label:const Text('Arenaya dön')),
         const SizedBox(height:12),TextButton.icon(onPressed:()=>setState(()=>showAnswers=!showAnswers),
