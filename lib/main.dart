@@ -440,10 +440,11 @@ class BalancedTileGrid extends StatelessWidget {
   const BalancedTileGrid({super.key,required this.children,this.maxColumns=2,this.gap=11});
 
   @override Widget build(BuildContext context)=>LayoutBuilder(builder:(context,bounds){
-    final textScale=(MediaQuery.textScalerOf(context).scale(14)/14).clamp(1.0,2.5);
-    final minWidth=132.0*textScale;
-    final limit=bounds.maxWidth>=650?maxColumns:min(2,maxColumns);
-    final count=max(1,min(limit,((bounds.maxWidth+gap)/(minWidth+gap)).floor()));
+    final textScale=MediaQuery.textScalerOf(context).scale(14)/14;
+    // Equal-height rows already grow to accommodate wrapping text. Keep two
+    // columns on typical phones even with moderately enlarged system text.
+    final count=bounds.maxWidth<248||textScale>=2.0?1:
+      bounds.maxWidth>=650&&textScale<1.6?maxColumns:min(2,maxColumns);
     return Column(children:[
       for(var start=0;start<children.length;start+=count)...[
         if(start>0)SizedBox(height:gap),
@@ -602,7 +603,7 @@ class ProfileContent extends StatelessWidget {
       ListTile(leading:const Icon(Icons.restore_rounded),title:const Text('Yedeği geri yükle'),
         subtitle:const Text('Quizvion JSON dosyası seç'),enabled:enabled,onTap:enabled?onImport:null),
       const Divider(height:1),
-      const ListTile(leading:Icon(Icons.info_outline),title:Text('Quizvion 1.0.7'),subtitle:Text(ArenaAds.live?'Yayın sürümü • Google AdMob':'Test sürümü • Google AdMob test reklamları')),
+      const ListTile(leading:Icon(Icons.info_outline),title:Text('Quizvion 1.0.8'),subtitle:Text(ArenaAds.live?'Yayın sürümü • Google AdMob':'Test sürümü • Google AdMob test reklamları')),
     ])),
     const SizedBox(height:20),const SectionTitle('Uygulama ve destek'),const SizedBox(height:9),
     ReleaseLinks(ads:ads),

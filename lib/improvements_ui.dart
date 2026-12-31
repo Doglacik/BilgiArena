@@ -99,7 +99,7 @@ class PersonalRecords extends StatelessWidget{
     return Tile(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       const Text('Kişisel rekorlar',style:TextStyle(fontWeight:FontWeight.w900,fontSize:18)),
       const SizedBox(height:10),
-      _record(Icons.star_rounded,gold,'En başarılı kategori',best==null?'Henüz yok':'${best.name} • %${bestPercent}'),
+      _record(Icons.star_rounded,gold,'En başarılı kategori',best==null?'Henüz yok':'${best.name}\n%$bestPercent'),
       _record(Icons.link_rounded,violet,'En uzun doğru zinciri','${player.modeBest(GameMode.chain)}'),
       _record(Icons.check_circle_rounded,mint,'Toplam doğru cevap',groupNumber(player.correct)),
       _record(Icons.bolt_rounded,gold,'Toplam XP',groupNumber(player.xp)),

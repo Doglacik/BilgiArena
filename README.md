@@ -1,8 +1,10 @@
-# Quizvion – 1.0.7 (arayüz ve marka uyumu)
+# Quizvion – 1.0.8 (telefon ekranı ızgara düzeltmesi)
 
-Android / Flutter • Paket: `com.doglacik.quizvion` • Sürüm: `1.0.7+8` • Android hedefi: API 36.
+Android / Flutter • Paket: `com.doglacik.quizvion` • Sürüm: `1.0.8+9` • Android hedefi: API 36.
 
 ## Yenilikler
+- 1.0.7 cihaz ekranında tek sütuna düşen yarışma, kategori ve rozet kartları normal telefonlarda tekrar iki sütun gösterilir; aynı satırdaki yükseklikler eşit kalır. Yalnızca çok dar veya çok büyük yazı ölçekli ekranlarda tek sütuna geçer.
+- Kişisel rekorlarda kategori adı ve yüzde ayrı, sağa hizalı satırlara yerleştirildi.
 - Ekranlar, görevler, rozetler, seviye adları, web sitesi ve günlük bildirimlerdeki eski Arena marka ifadeleri kaldırıldı. Günün Yarışması, Karışık Yarışma ve Quizvion Çarkı adları kullanılmaktadır.
 - Premium ana kart, eşit yükseklikte uyarlanabilir kart ızgaraları, kompakt profil, hizalı rekor değerleri ve güvenli banner boşluğu.
 - Paket kimliği, kayıt ve yedek şemaları, hatırlatma kanalı, reklam ve imzalama ayarları değişmedi.
@@ -16,9 +18,9 @@ Android / Flutter • Paket: `com.doglacik.quizvion` • Sürüm: `1.0.7+8` • 
 
 ## 1. Önce test APK
 1. Mevcut Quizvion uygulamasında Profil > JSON yedek oluştur ile İndirilenler klasörüne yedek alın.
-2. ZIP içeriğini mevcut Quizvion GitHub deposuna yükleyin. Commit: `Quizvion v1.0.7 - Premium UI and brand consistency`.
-3. Gizli `.github/workflows/android.yml` içeriğini 1.0.7 yapılandırmasıyla değiştirin. Commit: `Configure Quizvion v1.0.7 Android APK and signed AAB workflow`.
-4. Actions > Quizvion Android > en son başarılı çalışma > `Quizvion-v1.0.7-test` dosyasını indirin.
+2. ZIP içeriğini mevcut Quizvion GitHub deposuna yükleyin. Commit: `Quizvion v1.0.8 - Restore responsive two-column grids`.
+3. Gizli `.github/workflows/android.yml` içeriğini 1.0.8 yapılandırmasıyla değiştirin. Commit: `Configure Quizvion v1.0.8 Android APK and signed AAB workflow`.
+4. Actions > Quizvion Android > en son başarılı çalışma > `Quizvion-v1.0.8-test` dosyasını indirin.
 5. Önceki sürümle aynı paket kimliği ve imza kullanıldığında üzerine güncelleme yapılabilir. İmza eşleşmezse uygulamayı silmeden önce JSON yedeğini doğrulayın. Yedek uyumluluğu korunur.
 6. Test APK her zaman test birimleri kullanır; gerçek reklamlara geliştirici olarak tıklamayın.
 
@@ -48,11 +50,11 @@ ID'ler aynı gerçek yayıncıya ait olmalıdır. Gizli keystore şifrelerinden 
 Actions > Quizvion Android > Run workflow > consent_test seçin, build_aab kapalı kalsın. Bu APK gerçek uygulama kimliği ve UMP kullanır; birim kimlikleri Google test birimleridir. Gerekli izin ekranının gösterilmesi bölge ve AdMob mesaj yapılandırmasına bağlıdır. İzin denetimi başarısızsa reklamlar yüklenmez, yarışmalar devam eder. Android cihaz ve AdMob mesaj yapılandırması üzerinde doğrulayın.
 
 ## 5. Yayın AAB
-Testler, gerçek AdMob ID ve UMP mesaj yapılandırması, dört imza secret'ı ve gizlilik sayfası tamamlandığında Actions > Quizvion Android > Run workflow > build_aab seçip çalıştırın. `Quizvion-v1.0.7-release` artifact içindeki .aab dosyası gerçek reklam birimleriyle ve özel yükleme anahtarıyla imzalanır. APK artifact'ı her durumda test reklamı kullanır. Canlı derlemenin mağaza kabulü, hedef kitle, veri güvenliği, SDK ve 16 KB uyumluluğu Play Console'da kontrol edilmelidir.
+Testler, gerçek AdMob ID ve UMP mesaj yapılandırması, dört imza secret'ı ve gizlilik sayfası tamamlandığında Actions > Quizvion Android > Run workflow > build_aab seçip çalıştırın. `Quizvion-v1.0.8-release` artifact içindeki .aab dosyası gerçek reklam birimleriyle ve özel yükleme anahtarıyla imzalanır. APK artifact'ı her durumda test reklamı kullanır. Canlı derlemenin mağaza kabulü, hedef kitle, veri güvenliği, SDK ve 16 KB uyumluluğu Play Console'da kontrol edilmelidir.
 
 ## 6. Test
 - İlk açılışta logo ve karşılama, ikinci açılışta ana ekran.
-- 1.0.6 üzerine güncellemede verilerin korunması, eski BilgiArena ve Quizvion JSON yedeğinin aktarılması; 2.000 soru ve eski modlar.
+- 1.0.7 üzerine güncellemede verilerin korunması, eski BilgiArena ve Quizvion JSON yedeğinin aktarılması; 2.000 soru ve eski modlar.
 - Açık/koyu temada eşit kartlar, kompakt profil, rekor hizalaması, banner boşluğu; görevler, rozetler ve hatırlatma bildiriminde yeni adlar.
 - Paylaşım, destek, politika, koşullar, çevrimdışı metin, bağlantı kopyalama. Play değerlendirme bağlantısı sadece yayın sürümünde açılır.
 - Test reklamı modunun görünmesi, kayıtlar ve bildirim.
