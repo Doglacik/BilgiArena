@@ -1,4 +1,4 @@
-name: BilgiArena Android
+name: Quizvion Android
 on:
   workflow_dispatch:
     inputs:
@@ -77,17 +77,17 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
-          key: bilgiarena-debug-signing-v1
+          key: quizvion-debug-signing-v1
       - name: Build test APK and optional production AAB
         env:
-          ARENA_KEYSTORE_BASE64: ${{ secrets.BILGIARENA_KEYSTORE_BASE64 }}
-          ARENA_STORE_PASSWORD: ${{ secrets.BILGIARENA_STORE_PASSWORD }}
-          ARENA_KEY_ALIAS: ${{ secrets.BILGIARENA_KEY_ALIAS }}
-          ARENA_KEY_PASSWORD: ${{ secrets.BILGIARENA_KEY_PASSWORD }}
-          ADMOB_APP_ID: ${{ vars.BILGIARENA_ADMOB_APP_ID }}
-          ADMOB_BANNER_ID: ${{ vars.BILGIARENA_ADMOB_BANNER_ID }}
-          ADMOB_INTERSTITIAL_ID: ${{ vars.BILGIARENA_ADMOB_INTERSTITIAL_ID }}
-          ADMOB_REWARDED_ID: ${{ vars.BILGIARENA_ADMOB_REWARDED_ID }}
+          ARENA_KEYSTORE_BASE64: ${{ secrets.QUIZVION_KEYSTORE_BASE64 }}
+          ARENA_STORE_PASSWORD: ${{ secrets.QUIZVION_STORE_PASSWORD }}
+          ARENA_KEY_ALIAS: ${{ secrets.QUIZVION_KEY_ALIAS }}
+          ARENA_KEY_PASSWORD: ${{ secrets.QUIZVION_KEY_PASSWORD }}
+          ADMOB_APP_ID: ${{ vars.QUIZVION_ADMOB_APP_ID }}
+          ADMOB_BANNER_ID: ${{ vars.QUIZVION_ADMOB_BANNER_ID }}
+          ADMOB_INTERSTITIAL_ID: ${{ vars.QUIZVION_ADMOB_INTERSTITIAL_ID }}
+          ADMOB_REWARDED_ID: ${{ vars.QUIZVION_ADMOB_REWARDED_ID }}
           CONSENT_TEST: ${{ inputs.consent_test }}
           BUILD_AAB: ${{ inputs.build_aab }}
         shell: bash
@@ -97,10 +97,10 @@ jobs:
           signed=false
           if [[ -n "$ARENA_KEYSTORE_BASE64$ARENA_STORE_PASSWORD$ARENA_KEY_ALIAS$ARENA_KEY_PASSWORD" ]]; then
             if [[ -z "$ARENA_KEYSTORE_BASE64" || -z "$ARENA_STORE_PASSWORD" || -z "$ARENA_KEY_ALIAS" || -z "$ARENA_KEY_PASSWORD" ]]; then
-              echo "::error::All four BilgiArena signing secrets are required."
+              echo "::error::All four Quizvion signing secrets are required."
               exit 1
             fi
-            export ARENA_KEYSTORE_PATH="$RUNNER_TEMP/bilgiarena-signing.p12"
+            export ARENA_KEYSTORE_PATH="$RUNNER_TEMP/quizvion-signing.p12"
             trap 'rm -f "$ARENA_KEYSTORE_PATH"' EXIT
             umask 077
             printf '%s' "$ARENA_KEYSTORE_BASE64" | base64 --decode > "$ARENA_KEYSTORE_PATH"
@@ -118,17 +118,18 @@ jobs:
           bash scripts/bootstrap_android.sh
           if [[ "$signed" == "true" ]]; then
             flutter build apk --release --dart-define="ADS_MODE=$mode"
-            cp build/app/outputs/flutter-apk/app-release.apk dist/BilgiArena-v1.0.5-test.apk
+            cp build/app/outputs/flutter-apk/app-release.apk dist/Quizvion-v1.0.6-test.apk
           else
             echo "::warning::Signing secrets not configured; using cached debug signing."
             flutter build apk --debug --dart-define="ADS_MODE=$mode"
-            cp build/app/outputs/flutter-apk/app-debug.apk dist/BilgiArena-v1.0.5-test.apk
+            cp build/app/outputs/flutter-apk/app-debug.apk dist/Quizvion-v1.0.6-test.apk
           fi
           # Every APK remains a test-ad build, regardless of signing or AAB request.
           sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
-          "$sdk/build-tools/36.0.0/apksigner" verify --print-certs dist/BilgiArena-v1.0.5-test.apk
-          "$sdk/build-tools/36.0.0/aapt" dump badging dist/BilgiArena-v1.0.5-test.apk > "$RUNNER_TEMP/arena-badging.txt"
+          "$sdk/build-tools/36.0.0/apksigner" verify --print-certs dist/Quizvion-v1.0.6-test.apk
+          "$sdk/build-tools/36.0.0/aapt" dump badging dist/Quizvion-v1.0.6-test.apk > "$RUNNER_TEMP/arena-badging.txt"
           grep -F "targetSdkVersion:'36'" "$RUNNER_TEMP/arena-badging.txt"
+          grep -F "package: name='com.doglacik.quizvion'" "$RUNNER_TEMP/arena-badging.txt"
           if [[ "$BUILD_AAB" == "true" ]]; then
             if [[ "$signed" != "true" ]]; then
               echo "::error::Production AAB requires persistent signing secrets."
@@ -138,23 +139,23 @@ jobs:
             export ARENA_ADMOB_APP_ID="$ADMOB_APP_ID"
             bash scripts/bootstrap_android.sh
             flutter build appbundle --release --dart-define=ADS_MODE=live --dart-define="ADMOB_BANNER_ID=$ADMOB_BANNER_ID" --dart-define="ADMOB_INTERSTITIAL_ID=$ADMOB_INTERSTITIAL_ID" --dart-define="ADMOB_REWARDED_ID=$ADMOB_REWARDED_ID"
-            cp build/app/outputs/bundle/release/app-release.aab dist/BilgiArena-v1.0.5-release.aab
-            jarsigner -verify dist/BilgiArena-v1.0.5-release.aab
-            python3 scripts/validate_release.py --bundle dist/BilgiArena-v1.0.5-release.aab
+            cp build/app/outputs/bundle/release/app-release.aab dist/Quizvion-v1.0.6-release.aab
+            jarsigner -verify dist/Quizvion-v1.0.6-release.aab
+            python3 scripts/validate_release.py --bundle dist/Quizvion-v1.0.6-release.aab
           fi
       - name: Upload APK
         if: ${{ success() }}
         uses: actions/upload-artifact@v4
         with:
-          name: BilgiArena-v1.0.5-test
-          path: dist/BilgiArena-v1.0.5-test.apk
+          name: Quizvion-v1.0.6-test
+          path: dist/Quizvion-v1.0.6-test.apk
           if-no-files-found: error
           retention-days: 14
       - name: Upload production AAB
         if: ${{ success() && inputs.build_aab == true }}
         uses: actions/upload-artifact@v4
         with:
-          name: BilgiArena-v1.0.5-release
-          path: dist/BilgiArena-v1.0.5-release.aab
+          name: Quizvion-v1.0.6-release
+          path: dist/Quizvion-v1.0.6-release.aab
           if-no-files-found: error
           retention-days: 14
